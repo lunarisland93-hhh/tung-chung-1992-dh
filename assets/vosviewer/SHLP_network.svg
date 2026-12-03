@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" style="background:#FAF7F2;font-family:'Noto Sans TC','PingFang TC',sans-serif;">
+  <rect width="680" height="420" fill="#FAF7F2"/>
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#23201D">石榴埔（T03D06）清洗版詞彙共現網絡（VOSviewer v4）</text>
+  <text x="664" y="24" text-anchor="end" font-size="10.5" fill="#57534e">已剔除訪談員與虛詞 ｜ 22 詞節點・29 共現邊</text>
+  <path d="M186.2,206.7 Q330.6,231.8 475.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="3.50" stroke-opacity="0.67"/>
+  <path d="M165.3,327.2 Q185.2,292.1 205.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="3.50" stroke-opacity="0.67"/>
+  <path d="M186.2,206.7 Q190.6,161.8 195.0,145.0" fill="none" stroke="#8C7E6A" stroke-width="2.63" stroke-opacity="0.52"/>
+  <path d="M475.0,285.0 Q335.0,201.0 195.0,145.0" fill="none" stroke="#8C7E6A" stroke-width="2.63" stroke-opacity="0.52"/>
+  <path d="M548.9,162.8 Q533.9,236.8 518.9,338.7" fill="none" stroke="#8C7E6A" stroke-width="2.63" stroke-opacity="0.52"/>
+  <path d="M177.0,237.6 Q224.8,249.9 272.7,290.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M177.0,237.6 Q367.4,257.9 557.7,306.3" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q485.0,131.0 421.1,127.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q362.9,186.2 177.0,237.6" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M421.1,127.2 Q299.1,168.4 177.0,237.6" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M557.7,306.3 Q508.7,312.1 459.6,346.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M557.7,306.3 Q482.6,301.6 407.5,324.8" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M459.6,346.0 Q433.6,321.4 407.5,324.8" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M407.6,245.1 Q482.7,261.7 557.7,306.3" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M282.6,151.2 Q345.1,224.0 407.5,324.8" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M107.4,138.8 Q332.6,208.6 557.7,306.3" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q517.0,139.9 485.0,145.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q553.3,220.6 557.7,306.3" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q357.1,231.0 165.3,327.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M548.9,162.8 Q376.9,209.9 205.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M557.7,306.3 Q361.5,302.8 165.3,327.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M557.7,306.3 Q381.4,281.6 205.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M421.1,127.2 Q293.2,213.2 165.3,327.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M421.1,127.2 Q414.3,212.0 407.5,324.8" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M421.1,127.2 Q313.1,192.1 205.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M165.3,327.2 Q286.4,312.0 407.5,324.8" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M407.5,324.8 Q306.2,290.9 205.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M203.8,83.3 Q243.2,103.2 282.6,151.2" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <path d="M485.0,145.0 Q480.0,201.0 475.0,285.0" fill="none" stroke="#8C7E6A" stroke-width="1.77" stroke-opacity="0.37"/>
+  <circle cx="195.0" cy="145.0" r="15.1" fill="#8C3B2B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="195.0" y="172.1" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">祠堂</text>
+  <circle cx="282.6" cy="151.2" r="14.0" fill="#8C3B2B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="282.6" y="177.2" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">祖先</text>
+  <circle cx="186.2" cy="206.7" r="14.0" fill="#8C3B2B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="186.2" y="232.7" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">伯公</text>
+  <circle cx="107.4" cy="138.8" r="14.0" fill="#8C3B2B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="107.4" y="164.8" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">侯王寶誕</text>
+  <circle cx="203.8" cy="83.3" r="14.0" fill="#8C3B2B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="203.8" y="109.3" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">侯王爺</text>
+  <circle cx="485.0" cy="145.0" r="19.1" fill="#1F5F5B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="485.0" y="176.1" text-anchor="middle" font-size="13.5" font-weight="700" fill="#23201D">婆婆</text>
+  <circle cx="548.9" cy="162.8" r="16.9" fill="#1F5F5B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="548.9" y="191.7" text-anchor="middle" font-size="13.0" font-weight="700" fill="#23201D">丈夫</text>
+  <circle cx="421.1" cy="127.2" r="16.9" fill="#1F5F5B" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="421.1" y="156.1" text-anchor="middle" font-size="13.0" font-weight="700" fill="#23201D">兒子</text>
+  <circle cx="205.0" cy="285.0" r="16.9" fill="#B45309" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="205.0" y="313.9" text-anchor="middle" font-size="13.0" font-weight="700" fill="#23201D">美國</text>
+  <circle cx="272.7" cy="290.2" r="15.1" fill="#B45309" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="272.7" y="317.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">香港</text>
+  <circle cx="165.3" cy="327.2" r="15.1" fill="#B45309" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="165.3" y="354.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">移民</text>
+  <circle cx="177.0" cy="237.6" r="14.0" fill="#B45309" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="177.0" y="263.6" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">屯門</text>
+  <circle cx="475.0" cy="285.0" r="21.0" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="475.0" y="318.0" text-anchor="middle" font-size="14.0" font-weight="700" fill="#23201D">石榴埔村</text>
+  <circle cx="557.7" cy="306.3" r="19.8" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="557.7" y="338.1" text-anchor="middle" font-size="13.7" font-weight="700" fill="#23201D">東涌</text>
+  <circle cx="518.9" cy="338.7" r="18.4" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="518.9" y="369.1" text-anchor="middle" font-size="13.4" font-weight="700" fill="#23201D">妖精</text>
+  <circle cx="459.6" cy="346.0" r="16.9" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="459.6" y="374.9" text-anchor="middle" font-size="13.0" font-weight="700" fill="#23201D">石榴埔</text>
+  <circle cx="407.5" cy="324.8" r="16.9" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="407.5" y="353.7" text-anchor="middle" font-size="13.0" font-weight="700" fill="#23201D">羅錦輝</text>
+  <circle cx="387.0" cy="284.9" r="15.1" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="387.0" y="312.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">每年</text>
+  <circle cx="407.6" cy="245.1" r="15.1" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="407.6" y="272.2" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">政府</text>
+  <circle cx="459.8" cy="223.9" r="15.1" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="459.8" y="251.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23201D">子女</text>
+  <circle cx="519.1" cy="231.3" r="14.0" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="519.1" y="257.3" text-anchor="middle" font-size="12.2" font-weight="700" fill="#23201D">一家</text>
+  <circle cx="557.7" cy="263.8" r="12.7" fill="#3B5998" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="557.7" y="288.5" text-anchor="middle" font-size="11.9" font-weight="700" fill="#23201D">杏林</text>
+  <circle cx="21" cy="406" r="4.5" fill="#8C3B2B"/>
+  <text x="30" y="410" font-size="10.5" fill="#57534e">宗教與儀式</text>
+  <circle cx="113" cy="406" r="4.5" fill="#1F5F5B"/>
+  <text x="122" y="410" font-size="10.5" fill="#57534e">宗族與親屬</text>
+  <circle cx="205" cy="406" r="4.5" fill="#B45309"/>
+  <text x="214" y="410" font-size="10.5" fill="#57534e">生計與遷徙</text>
+  <circle cx="297" cy="406" r="4.5" fill="#3B5998"/>
+  <text x="306" y="410" font-size="10.5" fill="#57534e">房屋與村務</text>
+</svg>

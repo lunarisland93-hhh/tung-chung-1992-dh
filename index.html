@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>1992 東涌七村田野口述史互動地圖｜ANTH3323 數碼人文</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="./stories_data.js"></script>
+<script src="./network_graphs_data.js"></script>
+<script src="./migration_flows_data.js"></script>
+<script src="./word_flow_data.js"></script>
+<script src="./village_profiles_data.js"></script>
+<style>
+:root {
+  --ink: #23201D;
+  --muted: #5C564F;
+  --paper: #F7F4EE;
+  --card: #FFFFFF;
+  --line: #DDD6C9;
+  --accent: #8C3B2B;
+  --accent-soft: #F6E6E2;
+  --teal: #1F5F5B;
+  --teal-soft: #E3F1EF;
+  --blue: #1F5F5B;
+  --blue-soft: #E3F1EF;
+  --purple: #8C3B2B;
+  --purple-soft: #F6E6E2;
+  --amber: #9A6318;
+  --amber-soft: #FBF3E2;
+  --shadow: 0 8px 24px rgba(35, 32, 29, 0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: var(--ink); background: var(--paper); overflow: hidden; }
+
+/* ===== PASSWORD GATE ===== */
+#authGate {
+  position: fixed; inset: 0; z-index: 99999;
+  background: radial-gradient(circle at 20% 20%, #2c1e16 0%, #14171f 60%, #0b0e14 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+#authGate.hidden { display: none; }
+.auth-card {
+  width: 100%; max-width: 440px;
+  background: rgba(250, 248, 245, 0.97);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 18px; padding: 34px 32px;
+  box-shadow: 0 28px 64px rgba(0,0,0,0.48);
+  text-align: center;
+}
+.auth-badge {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+.auth-card h1 { font-size: 22px; color: #1c1917; margin-bottom: 8px; letter-spacing: 0.4px; }
+.auth-card p { font-size: 13px; color: #57534e; line-height: 1.65; margin-bottom: 22px; }
+.auth-input-wrap { display: flex; gap: 8px; margin-bottom: 10px; }
+.auth-input-wrap input {
+  flex: 1; padding: 11px 14px; border: 1.5px solid #d6d3d1; border-radius: 10px;
+  font-size: 14px; outline: none; background: #fff; letter-spacing: 1px;
+}
+.auth-input-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(154,52,18,0.12); }
+.auth-input-wrap button {
+  padding: 11px 20px; border: none; border-radius: 10px; background: var(--accent); color: #fff;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s;
+}
+.auth-input-wrap button:hover { background: #7c2d12; }
+#authErr { color: #b91c1c; font-size: 12.5px; min-height: 18px; margin-bottom: 6px; }
+.auth-foot { font-size: 11.5px; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 12px; margin-top: 10px; }
+
+/* ===== LAYOUT ===== */
+#app { display: flex; flex-direction: column; height: 100vh; }
+.topbar {
+  height: 54px; background: #1c1917; color: #fafaf9;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; gap: 10px; flex-shrink: 0; z-index: 1000;
+  border-bottom: 1px solid #292524;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-title { font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: 0.3px; }
+.brand-sub { font-size: 11px; color: #a8a29e; white-space: nowrap; }
+.toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+.tb-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07); color: #f5f5f4; font-size: 12px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: 0.15s;
+}
+.tb-btn:hover { background: rgba(255,255,255,0.16); }
+.tb-btn.active { background: var(--accent); border-color: #ea580c; color: #fff; font-weight: 600; }
+.tb-btn.active-teal { background: var(--teal); border-color: #14b8a6; color: #fff; font-weight: 600; }
+.tb-btn.active-purple { background: var(--purple); border-color: #8b5cf6; color: #fff; font-weight: 600; }
+
+.main { flex: 1; display: flex; position: relative; min-height: 0; }
+
+/* ===== LEFT SIDEBAR ===== */
+.sidebar {
+  width: 328px; background: var(--paper); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; flex-shrink: 0; z-index: 500;
+}
+.sb-head { padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+.sb-search {
+  width: 100%; padding: 7px 11px; border: 1px solid #d6d3d1; border-radius: 8px;
+  font-size: 12.5px; outline: none; background: #fafaf9; margin-bottom: 8px;
+}
+.sb-search:focus { border-color: var(--accent); background: #fff; }
+.sb-tabs { display: flex; gap: 4px; }
+.sb-tab {
+  flex: 1; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px;
+  background: #f5f5f4; color: #57534e; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.sb-tab.active { background: #1c1917; color: #fff; border-color: #1c1917; }
+.sb-body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.sb-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+}
+.sb-card:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(154,52,18,0.08); }
+.sb-card.selected { border-color: var(--accent); background: #fff7ed; }
+.sb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.sb-card-title { font-size: 13.5px; font-weight: 700; color: #1c1917; display: flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.badge {
+  font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: #f1f5f9; color: #475569; white-space: nowrap;
+}
+.sb-card-meta { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.sb-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pill {
+  font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+  background: #f5f5f4; color: #44403c; border: 1px solid #e7e5e4;
+}
+.lm-filter-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.lm-pill {
+  font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 1px solid #d6d3d1;
+  background: #fff; color: #44403c; cursor: pointer; font-weight: 500;
+}
+.lm-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lm-group-title {
+  font-size: 11.5px; font-weight: 700; color: #57534e; margin: 10px 0 6px;
+  padding-bottom: 3px; border-bottom: 1px dashed #d6d3d1;
+}
+
+/* 1982 Overlay Slider in sidebar footer */
+.sb-foot {
+  padding: 9px 12px; border-top: 1px solid var(--line); background: #fff; font-size: 11.5px;
+}
+.slider-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--accent); }
+
+/* ===== MAP AREA ===== */
+.map-wrap { flex: 1; position: relative; min-width: 0; }
+#map { width: 100%; height: 100%; }
+
+/* Map Legend */
+.map-legend {
+  position: absolute; left: 12px; bottom: 16px; z-index: 600;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(6px);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1); font-size: 11px;
+}
+.legend-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; color: #334155; }
+
+/* Floating Migration Control Panel */
+.float-panel {
+  position: absolute; left: 12px; top: 12px; z-index: 700;
+  width: 340px; max-width: calc(100% - 24px);
+  background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  box-shadow: var(--shadow); display: none;
+}
+.float-panel.show { display: block; }
+.fp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fp-title { font-size: 13px; font-weight: 700; color: #1c1917; }
+.fp-close { border: none; background: transparent; font-size: 16px; cursor: pointer; color: #57534e; }
+.fp-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+.fp-select {
+  flex: 1; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; background: #fff;
+}
+.fp-chip {
+  font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid #cbd5e1;
+  background: #f8fafc; color: #334155; cursor: pointer;
+}
+.fp-chip.active { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+.fp-chip.active-purple { background: var(--purple); color: #fff; border-color: var(--purple); font-weight: 600; }
+.fp-disclaimer {
+  font-size: 11px; line-height: 1.5; color: #78350f; background: #fffbeb;
+  border: 1px solid #fde68a; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px;
+}
+.wf-kw-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 145px; overflow-y: auto; padding-top: 2px; }
+.wf-kw-btn {
+  font-size: 11.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid #d6d3d1;
+  background: #fff; color: #1e293b; cursor: pointer; transition: 0.12s;
+}
+.wf-kw-btn:hover { border-color: var(--purple); color: var(--purple); }
+.wf-kw-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); font-weight: 600; }
+.wf-summary {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0;
+  font-size: 11.5px; color: #334155; line-height: 1.5;
+}
+
+/* Add Landmark Floating Box */
+#addLmBox {
+  position: absolute; right: 14px; top: 14px; z-index: 750; width: 290px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  box-shadow: var(--shadow); display: none;
+}
+#addLmBox.show { display: block; }
+#addLmBox input, #addLmBox select, #addLmBox textarea {
+  width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px;
+  font-size: 12px; margin-bottom: 6px; font-family: inherit;
+}
+
+/* ===== HOVER CO-OCCURRENCE NETWORK CARD ===== */
+#netHoverCard {
+  position: fixed; z-index: 9000; width: 350px;
+  background: rgba(255,255,255,0.98); border: 1px solid #d6d3d1; border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(15,23,42,0.22); padding: 10px 12px;
+  display: none; pointer-events: auto;
+}
+#netHoverCard.show { display: block; }
+.nh-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.nh-title { font-size: 12.5px; font-weight: 700; color: #1c1917; }
+.nh-sub { font-size: 10.5px; color: #57534e; }
+.nh-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 10px; color: #475569; }
+
+/* ===== RIGHT SIDEBAR DRAWER (VILLAGE & INTERVIEWEE PROFILE CARDS) ===== */
+#drawerPanel {
+  width: 0; overflow: hidden; background: #fff; border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; transition: width 0.22s ease; flex-shrink: 0; z-index: 650;
+}
+#drawerPanel.open { width: 440px; max-width: 48vw; }
+.dr-header {
+  padding: 13px 16px; border-bottom: 1px solid var(--line); background: #faf8f5;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.dr-title { font-size: 16.5px; font-weight: 800; color: #1c1917; line-height: 1.3; }
+.dr-sub { font-size: 11.5px; color: #57534e; margin-top: 3px; }
+.dr-close {
+  border: 1px solid #d6d3d1; background: #fff; border-radius: 8px;
+  width: 28px; height: 28px; cursor: pointer; font-size: 15px; color: #44403c; flex-shrink: 0;
+}
+.dr-close:hover { background: #f5f5f4; }
+.dr-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+.dr-section { margin-bottom: 16px; }
+.dr-sec-title {
+  font-size: 12px; font-weight: 700; color: #44403c; letter-spacing: 0.4px;
+  margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between;
+}
+.dr-intro {
+  font-size: 13px; line-height: 1.68; color: #292524; background: #fafaf9;
+  border: 1px solid #e7e5e4; border-radius: 10px; padding: 10px 12px;
+}
+.dr-quote {
+  font-size: 12.8px; line-height: 1.65; color: #1e293b;
+  background: #fffbeb; border-left: 3.5px solid #d97706;
+  border-radius: 0 9px 9px 0; padding: 9px 12px;
+}
+.dr-quote-by { font-size: 11px; color: #92400e; margin-top: 4px; text-align: right; font-weight: 600; }
+
+/* Theme Horizontal Bars */
+.bar-item { margin-bottom: 7px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: #334155; margin-bottom: 3px; }
+.bar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+
+/* Keyword Pills */
+.kw-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.kw-pill {
+  font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+  background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  cursor: pointer; transition: 0.12s;
+}
+.kw-pill:hover { background: #6d28d9; color: #fff; }
+
+/* Interviewee Mini List in Village Card */
+.iv-grid { display: flex; flex-direction: column; gap: 6px; }
+.iv-item {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  border: 1px solid #e7e5e4; border-radius: 9px; background: #fff;
+  cursor: pointer; transition: 0.14s;
+}
+.iv-item:hover { border-color: var(--accent); background: #fff7ed; }
+.iv-avatar {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.iv-info { flex: 1; min-width: 0; }
+.iv-name { font-size: 13px; font-weight: 700; color: #1c1917; }
+.iv-meta { font-size: 11px; color: #57534e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Action Buttons Row (3 Village Buttons) */
+.dr-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+.dr-btn {
+  padding: 8px 6px; border-radius: 8px; border: 1px solid #d6d3d1;
+  background: #fff; color: #1c1917; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; text-align: center; transition: 0.14s;
+}
+.dr-btn:hover { background: #f5f5f4; border-color: #a8a29e; }
+.dr-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dr-btn.primary:hover { background: #7c2d12; }
+.dr-btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+.dr-btn.teal:hover { background: #115e59; }
+
+/* Interviewee Toggle Switches & Readers */
+.back-link {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
+  color: var(--accent); font-weight: 600; cursor: pointer; margin-bottom: 6px; border: none; background: none;
+}
+.back-link:hover { text-decoration: underline; }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; margin-bottom: 10px;
+}
+.switch-label { font-size: 12.5px; font-weight: 600; color: #1e293b; }
+.switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider-sw {
+  position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.2s;
+}
+.slider-sw:before {
+  content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
+  background: #fff; border-radius: 50%; transition: 0.2s;
+}
+.switch input:checked + .slider-sw { background: var(--teal); }
+.switch input:checked + .slider-sw:before { transform: translateX(18px); }
+
+.txt-reader {
+  background: #fcfbf9; border: 1px solid #e2dfd8; border-radius: 10px;
+  padding: 12px; font-size: 12.8px; line-height: 1.75; white-space: pre-wrap;
+  max-height: 360px; overflow-y: auto; color: #1c1917; margin-bottom: 12px;
+}
+.scan-viewer {
+  border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #f1f5f9; margin-bottom: 12px;
+}
+.scan-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; background: #1e293b; color: #fff; font-size: 11.5px;
+}
+.scan-bar button, .scan-bar a {
+  padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; text-decoration: none; cursor: pointer;
+}
+.scan-iframe { width: 100%; height: 420px; border: none; background: #fff; display: block; }
+.scan-img { width: 100%; max-height: 460px; object-fit: contain; background: #0f172a; display: block; transition: width 0.2s ease; } .scan-viewer { overflow-x: auto; }
+.scan-note { font-size: 11px; color: #57534e; padding: 6px 10px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+
+/* ===== FOLLOW-UP RESEARCH NOTES ===== */
+.notes-box {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 11px 12px;
+}
+.note-item {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px;
+}
+.note-meta {
+  display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #57534e; margin-bottom: 4px;
+}
+.note-author { font-weight: 700; color: var(--teal); }
+.note-text { font-size: 12.3px; line-height: 1.55; color: #1e293b; white-space: pre-wrap; }
+.note-ops { display: flex; gap: 6px; }
+.note-op-btn { border: none; background: none; font-size: 11px; color: #57534e; cursor: pointer; }
+.note-op-btn:hover { color: var(--accent); text-decoration: underline; }
+.note-form { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.note-form-row { display: flex; gap: 6px; }
+.note-form input, .note-form textarea {
+  padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; font-family: inherit; background: #fff;
+}
+.note-form textarea { resize: vertical; min-height: 62px; }
+.note-form-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.save-toast { font-size: 11px; color: #059669; font-weight: 600; opacity: 0; transition: opacity 0.25s; }
+.save-toast.show { opacity: 1; }
+
+/* ===== MODALS ===== */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 8000; background: rgba(15,23,42,0.58);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 960px; max-height: 90vh; background: #fff;
+  border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+.modal-head {
+  padding: 13px 18px; background: #1c1917; color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-head h2 { font-size: 15.5px; font-weight: 700; }
+.modal-close { border: none; background: rgba(255,255,255,0.14); color: #fff; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; cursor: pointer; }
+.modal-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+
+/* Compare Grid */
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.cmp-col { border: 1px solid var(--line); border-radius: 11px; padding: 12px; background: #fafaf9; }
+
+/* Compact Leaflet Popup */
+.leaflet-popup-content-wrapper { border-radius: 11px; }
+.leaflet-popup-content { margin: 11px 13px; font-family: inherit; }
+.pop-title { font-size: 14px; font-weight: 800; color: #1c1917; margin-bottom: 3px; }
+.pop-meta { font-size: 11.5px; color: #57534e; margin-bottom: 7px; line-height: 1.45; }
+.pop-btn {
+  display: inline-block; padding: 5px 10px; border-radius: 7px; border: none;
+  background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; margin-right: 4px; margin-top: 4px;
+}
+.pop-btn.sec { background: #1e293b; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 260px; }
+  #drawerPanel.open { position: absolute; right: 0; top: 0; bottom: 0; width: 92vw; max-width: 420px; box-shadow: -8px 0 24px rgba(0,0,0,0.2); }
+}
+
+/* === Direction A: Archival Manuscript Polish === */
+.topbar { background: #23201D !important; border-top: 3px solid #8C3B2B; border-bottom: 1px solid #3D3630 !important; }
+.brand-title { font-family: "Noto Serif TC", "Songti TC", Georgia, serif; letter-spacing: 0.05em; }
+.leaflet-tile-pane { filter: saturate(0.32) brightness(1.03); }
+.dr-header { background: #F7F4EE !important; border-bottom: 1px solid #DDD6C9 !important; }
+.dr-title { font-family: "Noto Serif TC", "Songti TC", Georgia, serif; color: #23201D !important; }
+.dr-quote { background: #FBF7EC !important; border-left: 3.5px solid #8C3B2B !important; font-family: "Noto Serif TC", "Songti TC", Georgia, serif; }
+.scan-viewer { background: #2B2825 !important; border-color: #443F3A !important; }
+.scan-bar { background: #1E1B18 !important; }
+.scan-note { background: #2B2825 !important; color: #C6BEB2 !important; border-top-color: #443F3A !important; }
+
+#researchMenu button:hover { background: #F7F4EE !important; color: #8C3B2B !important; }
+.cn-node { cursor: pointer; transition: opacity 0.15s; }
+.cn-node:hover circle { stroke: #23201D; stroke-width: 2.4; }
+
+/* === UX-01 to UX-10 Comprehensive Upgrades === */
+:focus-visible { outline: 2.5px solid #8C3B2B !important; outline-offset: 2px; }
+.tb-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.22); margin: 0 3px; flex-shrink: 0; }
+.sb-search-wrap { position: relative; margin-bottom: 8px; }
+.sb-search-wrap .sb-search { margin-bottom: 0; padding-right: 28px; }
+.sb-search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; color: #78716c; font-size: 14px;
+  cursor: pointer; width: 22px; height: 22px; display: none; align-items: center; justify-content: center; border-radius: 50%;
+}
+.sb-search-clear.show { display: inline-flex; }
+.sb-search-clear:hover { background: #e7e5e4; color: #23201D; }
+
+/* Map Top Floating Bars (UX-06 Status + UX-07 Reset View + UX-10 Calib Banner) */
+
+
+#activeStatusBar {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 10px; z-index: 680;
+  background: rgba(35,32,29,0.92); color: #F7F4EE; border: 1px solid #575049;
+  border-radius: 999px; padding: 5px 12px; font-size: 12px;
+  display: none; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#activeStatusBar.show { display: inline-flex; }
+#activeStatusBar button {
+  border: none; background: rgba(255,255,255,0.16); color: #fff; border-radius: 999px;
+  padding: 2px 8px; font-size: 11px; cursor: pointer;
+}
+
+#calibBanner {
+  position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 780;
+  background: #FEF6E4; border: 2px solid #9A6318; color: #3D2708;
+  border-radius: 10px; padding: 10px 14px; font-size: 12.5px;
+  display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  box-shadow: 0 8px 24px rgba(35,32,29,0.2);
+}
+#calibBanner.show { display: flex; }
+
+/* UX-04 Shape Legend Symbols */
+.sym-circle { width: 12px; height: 12px; border-radius: 50%; background: #8C3B2B; border: 2px solid #fff; box-shadow: 0 0 0 1px #8C3B2B; display: inline-block; flex-shrink: 0; }
+.sym-sq { width: 11px; height: 11px; border-radius: 2px; border: 1.5px solid #fff; display: inline-block; flex-shrink: 0; }
+.sym-dia { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid #fff; display: inline-block; flex-shrink: 0; }
+.sym-rsq { width: 11px; height: 11px; border-radius: 4px; border: 1.5px solid #fff; display: inline-block; flex-shrink: 0; }
+.sym-line { width: 18px; height: 3px; display: inline-block; flex-shrink: 0; border-radius: 2px; }
+.legend-head-btn {
+  width: 100%; border: none; background: transparent; padding: 0; margin-bottom: 4px;
+  display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+  font-size: 11.5px; color: #23201D; cursor: pointer;
+}
+.legend-sub { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #DDD6C9; }
+
+/* UX-06 Drawer Breadcrumb */
+.dr-crumb {
+  font-size: 11.5px; color: #5C564F; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.dr-crumb button { border: none; background: transparent; color: #8C3B2B; font-weight: 600; cursor: pointer; font-size: 11.5px; padding: 0; }
+.dr-crumb button:hover { text-decoration: underline; }
+
+/* UX-05 Loading & Error States */
+.load-msg { font-size: 12px; color: #5C564F; padding: 10px 12px; background: #FAF8F4; text-align: center; }
+.err-msg { font-size: 12px; color: #B42318; padding: 12px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; line-height: 1.55; }
+
+/* UX-01 Mobile Sidebar Toggle & Responsive Drawer */
+#mobileSidebarBtn {
+  display: none; position: absolute; left: 12px; top: 10px; z-index: 660;
+  background: #23201D; color: #fff; border: 1px solid #575049; border-radius: 8px;
+  padding: 0 12px; min-height: 44px; font-size: 13px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+@media (max-width: 768px) {
+  .brand-sub { display: none; }
+  .brand-title { font-size: 13.5px; }
+  .topbar { padding: 0 10px; height: 56px; }
+  .tb-btn, .fp-chip, .dr-btn, .sb-tab, .lm-pill { min-height: 44px !important; display: inline-flex; align-items: center; justify-content: center; }
+  .sidebar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 86vw; max-width: 340px;
+    transform: translateX(-105%); transition: transform 0.22s ease;
+    box-shadow: 6px 0 24px rgba(0,0,0,0.25); z-index: 800;
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  #mobileSidebarBtn { display: inline-flex; align-items: center; gap: 6px; }
+  .float-panel { left: 10px; right: 10px; width: auto; top: 62px; max-height: 62vh; overflow-y: auto; }
+  .map-legend { max-width: 220px; bottom: 10px; left: 10px; }
+  #drawerPanel.open { width: 100vw; max-width: 100vw; z-index: 850; }
+}
+
+/* === QA & WCAG 2.1 AA ENHANCEMENTS === */
+.sr-only {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
+:focus-visible {
+  outline: 2px solid #23201D !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px #F7F4EE !important;
+}
+.scan-bar { background: #1E1B18 !important; color: #F7F4EE !important; }
+.scan-bar button, .scan-bar a {
+  color: #F7F4EE !important;
+  border-color: rgba(247, 244, 238, 0.35) !important;
+  background: rgba(247, 244, 238, 0.12) !important;
+}
+.scan-bar button:hover, .scan-bar a:hover {
+  background: rgba(224, 159, 135, 0.25) !important;
+  color: #E09F87 !important;
+  border-color: #E09F87 !important;
+}
+.a11y-details {
+  margin-top: 10px; border: 1px solid #DDD6C9; border-radius: 8px;
+  background: #FAF7F2; padding: 8px 12px; font-size: 12.5px; color: #23201D;
+}
+.a11y-details summary { cursor: pointer; font-weight: 700; color: #1F5F5B; }
+.a11y-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+.a11y-table th, .a11y-table td {
+  border-bottom: 1px solid #E5DFD3; padding: 5px 8px; text-align: left;
+}
+.a11y-table th { background: #EFEAE0; font-weight: 700; }
+.caveat-note {
+  font-size: 11.5px; color: #57534e; background: #F5F1E8;
+  border-left: 3px solid #1F5F5B; padding: 6px 9px; border-radius: 0 6px 6px 0;
+  margin: 8px 0; line-height: 1.5;
+}
+@media (max-width: 768px) {
+  body, .app { height: 100dvh; }
+  .leaflet-control-zoom a {
+    min-width: 44px !important; min-height: 44px !important;
+    line-height: 44px !important; font-size: 18px !important;
+  }
+  .leaflet-popup-close-button {
+    min-width: 44px !important; min-height: 44px !important;
+    line-height: 40px !important; font-size: 20px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+
+
+
+</head>
+<body>
+
+<!-- ===== PASSWORD GATE ===== -->
+<div id="authGate" role="dialog" aria-modal="true" aria-label="檔案存取驗證">
+  <div class="auth-card">
+    <div class="auth-badge">ANTH3323 · 內部田野研究檔案</div>
+    <h1>1992 東涌七村口述史互動地圖</h1>
+    <p>本網站收錄 1992 年香港中文大學人類學系於東涌七村進行之田野訪談手稿、村民住宅標記及遷居口述史。因涉及受訪者個人與家庭資料，請輸入存取密碼以繼續檢閱。</p>
+    <div class="auth-input-wrap">
+      <input type="password" id="authInput" placeholder="請輸入研究團隊密碼" autocomplete="off" />
+      <button id="authSubmit">進入地圖</button>
+    </div>
+    <div id="authErr"></div>
+    <div class="auth-foot">僅供課程教學與內部研究人員使用 · 請勿對外公開散佈受訪者私隱資料</div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <div class="brand-title">1992 東涌七村田野口述史互動地圖</div>
+        <div class="brand-sub">ANTH3323 數碼人文 · 7 條村落 · 43 位受訪者 · 1982 航拍對照</div>
+      </div>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="地圖與分析工具">
+      <button class="tb-btn" id="btnKinship" title="檢視 1992 年七村村民之間的親屬、家庭與跨村通婚關係網絡">🕸 人物關係圖</button>
+      <button class="tb-btn" id="btnMigration" title="在地圖上檢視受訪者的外家、現居地與跨區工作流動路徑">✈️ 遷居弧線</button>
+      <span class="tb-divider" aria-hidden="true"></span>
+      <button class="tb-btn" id="btnCleanNet" title="檢視各村 Voyant 詞雲、VOSviewer 共現網絡與淨化互動詞網">🧬 Voyant / VOSviewer</button>
+      <button class="tb-btn" id="btnWordFlow" title="選擇單一關鍵詞，比較它在七村口述文本中的出現頻率與共現分布">🌊 詞語流動圖</button>
+      <span class="tb-divider" aria-hidden="true"></span>
+      <button class="tb-btn" id="btnResearchTools" aria-expanded="false" aria-controls="researchMenu" title="座標校準、新增地標、匯出跟進筆記與使用指南" onclick="toggleResearchMenu(event)">🛠 研究者工具 ▾</button>
+    </div>
+  </header>
+  <div id="researchMenu" style="display:none;position:fixed;top:56px;right:14px;z-index:9500;width:215px;background:#fff;border:1px solid #DDD6C9;border-radius:10px;box-shadow:0 12px 30px rgba(35,32,29,0.2);padding:6px;">
+    <button id="menuCalibBtn" onclick="toggleCalibration();toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#23201D;cursor:pointer;">📍 開啟地圖座標校準</button>
+    <button id="menuAddLmBtn" onclick="toggleAddBox();toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#23201D;cursor:pointer;">＋ 地圖點擊新增地標</button>
+    <button id="menuCopyBtn" onclick="copyAllCoords();toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#23201D;cursor:pointer;">📋 複製最新座標清單</button>
+    <div style="height:1px;background:#EAE4D8;margin:4px 6px;"></div>
+    <button onclick="openModal('citationModal');toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#23201D;cursor:pointer;">📄 資料來源、版權與引用</button>
+    <button onclick="openWelcomeGuide();toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#23201D;cursor:pointer;">❓ 顯示 3 步使用指南</button>
+    <button onclick="exportNotesJson();toggleResearchMenu(null,false);" style="width:100%;text-align:left;padding:9px 11px;border:none;background:transparent;border-radius:7px;font-size:12.5px;color:#1F5F5B;font-weight:600;cursor:pointer;">💾 匯出全部跟進筆記 (.json)</button>
+  </div>
+
+  <div class="main">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-search-wrap">
+          <label for="sbSearch" class="sr-only">搜尋村落、受訪者、地標或門牌</label><input type="text" id="sbSearch" class="sb-search" aria-label="搜尋村落、受訪者、地標或門牌" placeholder="搜尋村落、受訪者、地標或門牌…" autocomplete="off" />
+          <button type="button" id="sbSearchClear" class="sb-search-clear" aria-label="清空搜尋" onclick="clearSidebarSearch()">✕</button>
+        </div>
+        <div class="sb-tabs">
+          <button class="sb-tab active" data-tab="villages" id="tabVillages">七村 (7)</button>
+          <button class="sb-tab" data-tab="residences" id="tabRes">住宅 (14)</button>
+          <button class="sb-tab" data-tab="landmarks" id="tabLm">功能地標 (10)</button>
+        </div>
+      </div>
+      <div class="sb-body" id="sbList"></div>
+      <div class="sb-foot">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>1982 高清透明航拍圖層</strong> <span id="histLoadState" style="font-size:10.5px;color:#5C564F;font-weight:400;">（載入中…）</span>
+          <span id="histVal" style="color:var(--accent);font-weight:700;">55%</span>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:10.5px;color:#57534e;">0%</span>
+          <input type="range" id="histOpacity" min="0" max="100" value="55" />
+          <span style="font-size:10.5px;color:#57534e;">100%</span>
+        </div>
+        <div style="font-size:10.5px;color:#57534e;margin-top:4px;line-height:1.4;">HKMS 2.0 1982 航照（僅供相對空間參照，非精確測繪配準）</div>
+        <div style="margin-top:6px;padding-top:5px;border-top:1px solid #EAE4D8;display:flex;justify-content:space-between;font-size:10.5px;color:#5C564F;"><span>資料來源與版權聲明</span><button class="note-op-btn" style="color:#8C3B2B;font-weight:700;" onclick="openModal('citationModal')">查看引用方式 ↗</button></div>
+      </div>
+    </aside>
+
+    <!-- MAP CONTAINER -->
+    <div class="map-wrap">
+      <div id="map" role="region" aria-label="1992 東涌七村互動地圖"></div>
+      <button type="button" id="mobileSidebarBtn" aria-expanded="false" onclick="toggleMobileSidebar()">☰ 村落與地標清單</button>
+      
+      <div id="activeStatusBar" role="status" aria-live="polite"></div>
+      <div id="calibBanner" role="status" aria-live="polite">
+        <span>📍 <strong>座標校準模式已開啟</strong>：可直接拖曳地圖標記微調位置（調整後請複製保存）</span>
+        <div style="display:flex;gap:6px;">
+          <button class="dr-btn primary" style="padding:5px 10px;" onclick="copyAllCoords()">📋 立即複製座標</button>
+          <button class="dr-btn" style="padding:5px 10px;" onclick="toggleCalibration()">完成校準</button>
+        </div>
+      </div>
+
+      <!-- Floating Migration Panel -->
+      <div class="float-panel" id="migPanel">
+        <div class="fp-head">
+          <div class="fp-title">✈️ 受訪者遷居與跨區流動弧線</div>
+          <button class="fp-close" onclick="toggleMigration(false)">✕</button>
+        </div>
+        <div class="fp-row">
+          <select id="migVillageSel" class="fp-select" onchange="renderMigrationFlows()">
+            <option value="ALL">全部七村（51 條路徑）</option>
+          </select>
+        </div>
+        <div class="fp-row" id="migTypePills">
+          <button class="fp-chip active" data-type="ALL">全部類型</button>
+          <button class="fp-chip" data-type="origin">🟣 外家／嫁入</button>
+          <button class="fp-chip" data-type="residence">🔵 現居／遷出</button>
+          <button class="fp-chip" data-type="work">🟠 工作／生計</button>
+        </div>
+
+        <div class="fp-row" style="margin-bottom:6px;"><button class="fp-chip" onclick="map.setView([22.31, 114.04], 11)">🇭🇰 香港視野</button><button class="fp-chip" onclick="map.setView([22.8, 113.1], 8)">🗺 珠三角</button><button class="fp-chip" onclick="map.setView([30, 10], 2)">🌏 全球（英／美）</button></div><div id="migStats" style="font-size:11.5px;color:#334155;background:#f8fafc;border-radius:7px;padding:6px 8px;"></div>
+      </div>
+
+      <!-- Floating Word Flow Panel -->
+      <div class="float-panel" id="wfPanel">
+        <div class="fp-head">
+          <div class="fp-title">🌊 詞語流動圖（跨村詞頻與共現分布）</div>
+          <button class="fp-close" onclick="toggleWordFlow(false)">✕</button>
+        </div>
+        <div class="fp-disclaimer">
+          <strong>方法論說明：</strong>本圖層以光暈大小與跨村弧線粗細呈現單一關鍵詞在各村口述文本中的<strong>出現頻率與共現分布</strong>，並非受訪者之間的社會網絡，亦不代表因果關係。
+        </div>
+        <div class="fp-row" id="wfCatPills">
+          <button class="fp-chip active-purple" data-cat="宗教與儀式">宗教與儀式</button>
+          <button class="fp-chip" data-cat="宗族與親屬">宗族與親屬</button>
+          <button class="fp-chip" data-cat="生計與遷徙">生計與遷徙</button>
+          <button class="fp-chip" data-cat="房屋與村務">房屋與村務</button>
+        </div>
+        <div class="wf-kw-grid" id="wfKwGrid"></div>
+        <div class="wf-summary" id="wfSummary">請點選上方關鍵詞以於地圖顯示跨村分布。</div>
+      </div>
+
+      <!-- Add Landmark Box -->
+      <div id="addLmBox">
+        <div class="fp-head">
+          <div class="fp-title">＋ 地圖點擊新增地標</div>
+          <button class="fp-close" onclick="toggleAddBox(false)">✕</button>
+        </div>
+        <div style="font-size:11px;color:#57534e;margin-bottom:6px;">請在地圖上點擊位置以自動填入經緯度：</div>
+        <input id="newLmNameZh" placeholder="中文名稱（例：某某家／某地標）" />
+        <input id="newLmNameEn" placeholder="英文名稱（選填）" />
+        <select id="newLmCat">
+          <option value="村民住宅">村民住宅</option>
+          <option value="宗教與儀式場所">宗教與儀式場所</option>
+          <option value="公共設施與村務">公共設施與村務</option>
+          <option value="商號與社區地標">商號與社區地標</option>
+          <option value="歷史古蹟與地景">歷史古蹟與地景</option>
+          <option value="周邊聚落與地景">周邊聚落與地景</option>
+        </select>
+        <div style="display:flex;gap:6px;">
+          <input id="newLmLat" placeholder="緯度 Lat" />
+          <input id="newLmLon" placeholder="經度 Lon" />
+        </div>
+        <textarea id="newLmNote" rows="2" placeholder="備註／人物關係（選填）"></textarea>
+        <button class="dr-btn primary" style="width:100%;" onclick="confirmAddLandmark()">加入地圖並開啟座標複製</button>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="map-legend" id="mapLegend">
+        <button type="button" class="legend-head-btn" aria-expanded="true" onclick="toggleLegendCollapse(this)">
+          <span>圖層圖例（形狀＋顏色）</span>
+          <span id="legendArrow">▾</span>
+        </button>
+        <div id="legendContent">
+          <div class="legend-row"><span class="sym-circle"></span> 東涌七村（圓形・點開看資料卡）</div>
+          <div class="legend-row"><span class="sym-sq" style="background:#9A6318;box-shadow:0 0 0 1px #9A6318;"></span> 村民住宅（方形・含門牌與原文）</div>
+          <div class="legend-row"><span class="sym-dia" style="background:#B42318;box-shadow:0 0 0 1px #B42318;"></span> 宗教與儀式場所（紅菱形）</div>
+          <div class="legend-row"><span class="sym-dia" style="background:#6D28D9;box-shadow:0 0 0 1px #6D28D9;"></span> 歷史古蹟與地景（紫菱形）</div>
+          <div class="legend-row"><span class="sym-rsq" style="background:#1F5F5B;box-shadow:0 0 0 1px #1F5F5B;"></span> 公共設施與村務（青瓷圓方）</div>
+          <div class="legend-row"><span class="sym-rsq" style="background:#2563EB;box-shadow:0 0 0 1px #2563EB;"></span> 商號與社區地標（藍圓方）</div>
+          <div class="legend-row"><span class="sym-rsq" style="background:#5C564F;box-shadow:0 0 0 1px #5C564F;"></span> 周邊聚落與地景（灰圓方）</div>
+          <div id="legendDynamic"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR DRAWER (VILLAGE / INTERVIEWEE PROFILE CARD) -->
+    <aside id="drawerPanel" role="complementary" aria-label="村落與受訪者資料卡">
+      <div class="dr-header">
+        <div>
+          <div class="dr-crumb" id="drCrumb"></div>
+          <div class="dr-title" id="drTitle">資料卡</div>
+          <div class="dr-sub" id="drSub"></div>
+        </div>
+        <button class="dr-close" onclick="closeDrawer()" title="關閉側邊欄">✕</button>
+      </div>
+      <div class="dr-body" id="drBody"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== HOVER CO-OCCURRENCE NETWORK CARD ===== -->
+<div id="netHoverCard">
+  <div class="nh-head">
+    <div>
+      <div class="nh-title" id="nhTitle">詞彙共現網絡</div>
+      <div class="nh-sub" id="nhSub">已淨化調查員署名與單字虛詞</div>
+    </div>
+    <button class="dr-btn" style="padding:3px 8px;font-size:11px;" id="nhExpandBtn">放大檢閱</button>
+  </div>
+  <div id="nhSvgWrap"></div>
+  <div class="nh-legend" id="nhLegend"></div>
+</div>
+
+<!-- ===== MODAL: KINSHIP NETWORK ===== -->
+<div class="modal-bg" id="kinModal" role="dialog" aria-modal="true" aria-label="人物與親屬關係網絡圖">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>🕸 1992 東涌七村人物與親屬關係網絡圖</h2>
+      <button class="modal-close" onclick="closeModal('kinModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="kinFilterBar">
+        <button class="fp-chip active" data-k="ALL">全部關係</button>
+        <button class="fp-chip" data-k="CROSS">跨村通婚與聯繫</button>
+        <button class="fp-chip" data-k="SLP">上嶺皮</button>
+        <button class="fp-chip" data-k="HLP">下嶺皮</button>
+        <button class="fp-chip" data-k="HKW">黃家圍</button>
+        <button class="fp-chip" data-k="SHLP">石榴埔</button>
+        <button class="fp-chip" data-k="MJC">莫家村</button>
+        <button class="fp-chip" data-k="SMJ">石門甲</button>
+        <button class="fp-chip" data-k="LJT">龍井頭</button>
+      </div>
+      <div style="font-size:11.5px;color:#57534e;margin-bottom:8px;">點擊任何標有原文的人物節點，可直接於右側欄開啟其受訪者資料卡與訪談全文。</div>
+      <div id="kinSvgWrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px;background:#fafaf9;padding:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: CLEAN CO-OCCURRENCE NETWORK AUDIT ===== -->
+<div class="modal-bg" id="cleanNetModal" role="dialog" aria-modal="true" aria-label="Voyant與VOSviewer文字探勘視窗">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>🧬 七村 Voyant Tools 詞頻詞雲與 VOSviewer 共現網絡</h2>
+      <button class="modal-close" onclick="closeModal('cleanNetModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="cnVillageBar"></div>
+      <div id="cnMainWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: VILLAGE ALL TRANSCRIPTS / COMPARISON / SCAN ===== -->
+<div class="modal-bg" id="extraModal" role="dialog" aria-modal="true" aria-label="檢閱視窗">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="extraModalTitle">檢閱視窗</h2>
+      <button class="modal-close" onclick="closeModal('extraModal')">✕</button>
+    </div>
+    <div class="modal-body" id="extraModalBody"></div>
+  </div>
+</div>
+
+
+<!-- ===== MODAL: DATA SOURCES, COPYRIGHT & CITATION (QA-02) ===== -->
+<div class="modal-bg" id="citationModal" role="dialog" aria-modal="true" aria-label="資料來源、版權與引用方式">
+  <div class="modal-box" style="max-width:740px;">
+    <div class="modal-head">
+      <h2>📄 資料來源、版權授權與學術引用方式</h2>
+      <button class="modal-close" onclick="closeModal('citationModal')">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:13px;line-height:1.75;color:#23201D;">
+      <h3 style="font-size:14.5px;color:#8C3B2B;margin-bottom:6px;">1. 原始口述史與田野手稿來源</h3>
+      <p style="margin-bottom:12px;">本網站收錄之訪談原文與手稿掃描件（檔案編號 <code>T03D02</code> 至 <code>T03D10</code>）源自 1992 年香港中文大學人類學系於大嶼山東涌七村進行之田野調查檔案。因涉及受訪村民個人與家庭記憶，本網站設密碼存取，<strong>僅供課程教學（ANTH3323）與內部研究人員使用，未經授權請勿轉載、公開散佈或作商業用途</strong>。</p>
+
+      <h3 style="font-size:14.5px;color:#8C3B2B;margin-bottom:6px;">2. 地圖底圖與歷史航空照片授權</h3>
+      <ul style="padding-left:18px;margin-bottom:12px;">
+        <li><strong>現代底圖與標籤</strong>：香港特別行政區政府地政總署（Lands Department, HKSAR）開放地圖 API（© LandsD），以及 Esri World Imagery / Street Map。</li>
+        <li><strong>1982 年歷史航空照片</strong>：取自香港地圖服務 2.0（HKMS 2.0，地政總署測繪處），經人工配準與去底色處理作為 1992 年新機場動工前之地景對照。</li>
+        <li><strong>座標精度聲明</strong>：七村代表點與 24 處地標均經研究者依 1982 航拍與現代底圖人工校準；凡原稿未記具體門牌或僅記國家／籠統地名者，均以村級座標、虛線或國家級代表點清楚標註。</li>
+      </ul>
+
+      <h3 style="font-size:14.5px;color:#8C3B2B;margin-bottom:6px;">3. 數碼人文分析工具與開源框架引用</h3>
+      <ul style="padding-left:18px;margin-bottom:12px;">
+        <li>Sinclair, S., &amp; Rockwell, G. (2016). <em>Voyant Tools</em>. https://voyant-tools.org/</li>
+        <li>van Eck, N. J., &amp; Waltman, L. (2010). <em>VOSviewer</em>. Scientometrics, 84(2), 523–538.</li>
+        <li>Agafonkin, V. <em>Leaflet</em> (BSD-2-Clause Open-Source JavaScript Mapping Library).</li>
+      </ul>
+
+      <h3 style="font-size:14.5px;color:#8C3B2B;margin-bottom:6px;">4. 建議學術引用格式</h3>
+      <div style="background:#F7F4EE;border:1px solid #DDD6C9;border-radius:8px;padding:10px 12px;font-size:12.5px;">
+        郭（2026）。《1992 東涌田野筆記：從村落讀到原文》互動地圖與數碼人文檔案庫（ANTH3323 課程專案）。香港中文大學人類學系（內部教學版）。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. PASSWORD GATE ====================
+const AUTH_HASH = "bee331d62c16a5817a07e63ddfd475cc52faab70984c395a23c44a383789dda2";
+const AUTH_FALLBACK = [65, 78, 84, 72, 51, 51, 50, 51, 84, 67];
+async function verifyPassword(pw) {
+  const clean = (pw || "").trim();
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      return hex === AUTH_HASH;
+    } catch (e) {}
+  }
+  return clean === String.fromCharCode(...AUTH_FALLBACK);
+}
+function unlockApp() {
+  setTimeout(() => { try { if (typeof map !== "undefined" && typeof hist1982Layer !== "undefined" && !map.hasLayer(hist1982Layer)) hist1982Layer.addTo(map); } catch(e){} }, 150);
+  document.getElementById("authGate").classList.add("hidden");
+  try { sessionStorage.setItem("tc1992_unlocked", "1"); } catch (e) {}
+  setTimeout(() => { if (window._tcMap) window._tcMap.invalidateSize(); }, 150);
+}
+(function initAuth() {
+  try {
+    if (sessionStorage.getItem("tc1992_unlocked") === "1") {
+      document.getElementById("authGate").classList.add("hidden");
+    }
+  } catch (e) {}
+  const inp = document.getElementById("authInput");
+  const btn = document.getElementById("authSubmit");
+  const err = document.getElementById("authErr");
+  async function tryLogin() {
+    if (await verifyPassword(inp.value)) {
+      err.textContent = "";
+      unlockApp();
+    } else {
+      err.textContent = "密碼不正確，請重新輸入。";
+      inp.focus();
+    }
+  }
+  btn.addEventListener("click", tryLogin);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+})();
+
+// ==================== 2. EMBEDDED CORE DATA ====================
+const EMBEDDED_VILLAGES = {
+      type: "FeatureCollection",
+      features: [
+        { type: "Feature", properties: { village_id: "SLP", village_name_zh: "上嶺皮", village_name_en: "Sheung Ling Pei", dms_raw: "22.278469, 113.938206", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.938206, 22.278469] } },
+        { type: "Feature", properties: { village_id: "HLP", village_name_zh: "下嶺皮", village_name_en: "Ha Ling Pei", dms_raw: "22.277431, 113.935679", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.935679, 22.277431] } },
+        { type: "Feature", properties: { village_id: "HKW", village_name_zh: "黃家圍", village_name_en: "Wong Ka Wai", dms_raw: "22.276856, 113.934692", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.934692, 22.276856] } },
+        { type: "Feature", properties: { village_id: "SHLP", village_name_zh: "石榴埔", village_name_en: "Shek Lau Po", dms_raw: "22.272874, 113.930926", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.930926, 22.272874] } },
+        { type: "Feature", properties: { village_id: "MJC", village_name_zh: "莫家村", village_name_en: "Mok Ka", dms_raw: "22.270591, 113.928625", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.928625, 22.270591] } },
+        { type: "Feature", properties: { village_id: "SMJ", village_name_zh: "石門甲", village_name_en: "Shek Mun Kap", dms_raw: "22.268528, 113.932195", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.932195, 22.268528] } },
+        { type: "Feature", properties: { village_id: "LJT", village_name_zh: "龍井頭", village_name_en: "Lung Tseng Tau", dms_raw: "22.276027, 113.934156", coordinate_source: "Google Earth + street basemap calibration", verification_status: "human_verified" }, geometry: { type: "Point", coordinates: [113.934156, 22.276027] } }
+      ]
+    };
+const EMBEDDED_LANDMARKS = {"type": "FeatureCollection", "name": "tung_chung_landmarks_verified", "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}}, "metadata": {"status": "finalized_24_verified_landmarks", "rule": "只有 verification_status = human_verified 的地標與村民住宅才可成為可定位 Point Feature；目前收錄 11 處功能地標與 13 處村民住宅（上嶺皮、莫家村、石榴埔）。"}, "features": [{"type": "Feature", "properties": {"landmark_id": "LM_HWT", "name_zh": "侯王廟", "name_en": "Hau Wong Temple", "category": "宗教與儀式場所", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.280264, 113.931289", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.931289, 22.280264]}}, {"type": "Feature", "properties": {"landmark_id": "LM_TVO", "name_zh": "三村聯合公所", "name_en": "Three Villages Joint Office", "category": "公共設施與村務", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.277324, 113.934838", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.934838, 22.277324]}}, {"type": "Feature", "properties": {"landmark_id": "LM_SMKO", "name_zh": "石門甲村公所", "name_en": "Shek Mun Kap Village Office", "category": "公共設施與村務", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.269169, 113.931267", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.931267, 22.269169]}}, {"type": "Feature", "properties": {"landmark_id": "LM_YTT", "name_zh": "玄壇古廟", "name_en": "Yuen Tan Ancient Temple", "category": "宗教與儀式場所", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.269797, 113.931747", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.931747, 22.269797]}}, {"type": "Feature", "properties": {"landmark_id": "LM_LHM", "name_zh": "羅漢寺", "name_en": "Lo Hon Monastery", "category": "宗教與儀式場所", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.266500, 113.929387", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.929387, 22.2665]}}, {"type": "Feature", "properties": {"landmark_id": "LM_TSL", "name_zh": "東昇樓", "name_en": "Tung Sing Building / Restaurant", "category": "商號與社區地標", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.284140, 113.935753", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.935753, 22.28414]}}, {"type": "Feature", "properties": {"landmark_id": "LM_MKS", "name_zh": "明記士多", "name_en": "Ming Kee Store", "category": "商號與社區地標", "interviewee_ids": ["SHLP_I09"], "relationship_note": "石榴埔 p.10 受訪者李婆婆（丈夫姓羅，祖屋在石榴埔，每朝回村餵雞）現居於此；研究者備註（Luna）：與 p.05 石榴埔 6 號獨居李婆婆可能非同一人。", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.284177, 113.935607", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.935607, 22.284177]}}, {"type": "Feature", "properties": {"landmark_id": "LM_ST", "name_zh": "䃟頭", "name_en": "San Tau", "category": "周邊聚落與地景", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.287922, 113.921464", "location_certainty": "approximate", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.921464, 22.287922]}}, {"type": "Feature", "properties": {"landmark_id": "LM_TCF", "name_zh": "東涌炮台", "name_en": "Tung Chung Fort", "category": "歷史古蹟與地景", "coordinate_source": "Google Earth + street basemap calibration", "dms_raw": "22.277804, 113.936157", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936157, 22.277804]}}, {"type": "Feature", "properties": {"landmark_id": "LM_KYT", "name_zh": "群英堂", "name_en": "Kwan Ying Tong (Sheung Ling Pei Hall)", "category": "公共設施與村務", "coordinate_source": "User calibrated on map", "dms_raw": "22.278226, 113.936736", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936736, 22.278226]}}, {"type": "Feature", "properties": {"landmark_id": "LM_MYST", "name_zh": "莫裕生堂", "name_en": "Mok Yu Sang Tong (Ancestral Hall)", "category": "宗教與儀式場所", "coordinate_source": "User calibrated on map", "dms_raw": "22.270782, 113.929116", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.929116, 22.270782]}}, {"type": "Feature", "properties": {"landmark_id": "RES_CMH", "name_zh": "鄭滿洪家", "name_en": "Cheng Mun Hung Residence", "category": "村民住宅", "village_id": "SLP", "interviewee_ids": ["SLP_I07"], "relationship_note": "鄭滿洪（61歲，1968年起任上嶺皮村長，居於群英堂隔鄰）", "coordinate_source": "User calibrated on map", "dms_raw": "22.278253, 113.936796", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936796, 22.278253]}}, {"type": "Feature", "properties": {"landmark_id": "RES_LKH", "name_zh": "李老太家", "name_en": "Mrs. Lee (Lee Family) Residence", "category": "村民住宅", "village_id": "SLP", "interviewee_ids": ["SLP_I04", "SLP_I02", "SLP_I03"], "relationship_note": "祖孫三代視角：李老太（祖母，本姓鄭，84歲）↔ 李先生（兒子，福記號老闆，60多歲）↔ 鄺太（孫女／李先生細女兒，37歲，婚後居沙田富豪花園）", "coordinate_source": "User calibrated on map", "dms_raw": "22.277982, 113.936637", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936637, 22.277982]}}, {"type": "Feature", "properties": {"landmark_id": "RES_HFL", "name_zh": "何福林（何伯）家", "name_en": "Ho Fuk Lam Residence", "category": "村民住宅", "village_id": "SLP", "interviewee_ids": ["SLP_I05"], "relationship_note": "何福林（何伯，64歲，獨居於上嶺皮三層新屋；太太與三名兒子住鴨脷洲）", "coordinate_source": "User calibrated on map", "dms_raw": "22.278087, 113.936606", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936606, 22.278087]}}, {"type": "Feature", "properties": {"landmark_id": "RES_TAI", "name_zh": "戴先生家（名字無法辨識）", "name_en": "Mr. Tai Residence (Unidentified)", "category": "村民住宅", "village_id": "SLP", "interviewee_ids": ["SLP_I06"], "relationship_note": "研究者推斷（Luna 備註）：T03D02 p.19（原稿「Ⅰ10②」）起出現未具名男村民（受訪者 A），因前一頁「Ⅰ10①」遺漏姓名頁碼，且上嶺皮地圖標記有「戴先生家」而逐字稿無其他戴姓受訪者，故推斷受訪者 A 很可能即為此戶戴先生；另 p.09 李老太亦證實上嶺皮雜姓含「戴」姓。", "coordinate_source": "User calibrated on map", "dms_raw": "22.277935, 113.936999", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.936999, 22.277935]}}, {"type": "Feature", "properties": {"landmark_id": "RES_WS", "name_zh": "吳嬸家", "name_en": "Aunt Ng Residence", "category": "村民住宅", "village_id": "MJC", "interviewee_ids": ["MJC_I04"], "relationship_note": "吳嬸（由塘福水口嫁入莫家村，丈夫已過身；長子居香港、次子於梅窩工作放工回村；村口有一塊自用菜地）", "coordinate_source": "User calibrated on map", "dms_raw": "22.270695, 113.928925", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.928925, 22.270695]}}, {"type": "Feature", "properties": {"landmark_id": "RES_MSL", "name_zh": "村長莫樹玲家", "name_en": "Village Head Mok Shu Ling Residence (No. 32)", "category": "村民住宅", "village_id": "MJC", "interviewee_ids": ["MJC_I01", "MJC_I02", "MJC_I03"], "relationship_note": "莫家村 32 號（兩層後排丁屋）：莫樹玲（村長，65歲，退休漁農署公務員）↔ 莫羅玉妹（妻子，60歲，由石榴埔嫁入，替鄧聰考古隊做泥工）↔ 莫樹玲二女婿（貝澳採海產、談東涌路擴闊與釣魚）", "coordinate_source": "User calibrated on map", "dms_raw": "22.270308, 113.929030", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.92903, 22.270308]}}, {"type": "Feature", "properties": {"landmark_id": "RES_MSL_BRO", "name_zh": "村長之弟家（莫家村30號）", "name_en": "Village Head's Brother Residence (Mok Ka Tsuen No. 30)", "category": "村民住宅", "village_id": "MJC", "interviewee_ids": ["MJC_I05"], "relationship_note": "莫家村 30 號（舊地圖標示為村長之弟家）：T03D08 p.02 莫樹玲提及「本人兩兄弟，已分家」；p.21 記「莫家村 三十號 / 15.2.92. 屋主不在家，有郭婆婆看屋」。注意：此「莫家村郭婆婆」（MJC_I05，p.20 記其丈夫已亡、無子無女）與石榴埔 8.9.10 號「石榴埔郭婆婆」（SHLP_I08，夫姓羅、育有四子）為不同人士。", "coordinate_source": "User calibrated on map", "dms_raw": "22.270264, 113.929309", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.929309, 22.270264]}}, {"type": "Feature", "properties": {"landmark_id": "RES_HFL_MJC", "name_zh": "黃火蘭家", "name_en": "Wong Fo Lan Residence (No. 7)", "category": "村民住宅", "village_id": "MJC", "interviewee_ids": ["MJC_I06"], "relationship_note": "莫家村 7 號：黃火蘭（75歲，子女全搬離東涌；丈夫於 1992 年 3 月初過世）", "coordinate_source": "User calibrated on map", "dms_raw": "22.270802, 113.928917", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.928917, 22.270802]}}, {"type": "Feature", "properties": {"landmark_id": "RES_MSL_ANC", "name_zh": "村長祖屋", "name_en": "Village Head Ancestral House", "category": "村民住宅", "village_id": "MJC", "interviewee_ids": [], "relationship_note": "T03D08 p.13 莫樹玲提及近莫裕生堂一排為祖屋或重建後之祖屋；村長本人及家人現居後排莫家村 32 號。", "coordinate_source": "User calibrated on map", "dms_raw": "22.270629, 113.929277", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.929277, 22.270629]}}, {"type": "Feature", "properties": {"landmark_id": "RES_LPP", "name_zh": "李婆婆／羅門李氏家（6號）", "name_en": "Mrs. Lee (Lo-Lee) Residence (No. 6)", "category": "村民住宅", "village_id": "SHLP", "interviewee_ids": ["SHLP_I04"], "relationship_note": "石榴埔 6 號：李婆婆（羅門李氏，70多歲，由石門甲嫁入，獨居）。研究者備註（Luna）：p.10 另有一位夫姓羅、住明記士多之李婆婆，因居住狀態不同且羅、李皆常見姓氏，暫視為不同受訪者分開標記。", "coordinate_source": "User calibrated on map", "dms_raw": "22.273763, 113.930170", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.93017, 22.273763]}}, {"type": "Feature", "properties": {"landmark_id": "RES_LCS", "name_zh": "羅張氏家", "name_en": "Mrs. Lo-Cheung Residence (No. 3)", "category": "村民住宅", "village_id": "SHLP", "interviewee_ids": ["SHLP_I02"], "relationship_note": "石榴埔 3 號：羅張氏（65歲，外家在茅坪客家人，獨居於羅豫章祠堂旁，春節後擬搬往屯門與任的士司機的兒子同住）", "coordinate_source": "User calibrated on map", "dms_raw": "22.273545, 113.929776", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.929776, 22.273545]}}, {"type": "Feature", "properties": {"landmark_id": "RES_LKF", "name_zh": "村長羅錦輝家", "name_en": "Village Head Lo Kam Fai Residence (No. 23)", "category": "村民住宅", "village_id": "SHLP", "interviewee_ids": ["SHLP_I05", "SHLP_I06"], "relationship_note": "石榴埔 23 號：羅錦輝（原名羅金帶，石榴埔村長兼東涌鄉事委員會總務）↔ 羅錦輝之母親（67歲，述及屋後妖精與眼疾記憶）", "coordinate_source": "User calibrated on map", "dms_raw": "22.273278, 113.930851", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.930851, 22.273278]}}, {"type": "Feature", "properties": {"landmark_id": "RES_GPP", "name_zh": "石榴埔郭婆婆家（8.9.10號）", "name_en": "Shek Lau Po Mrs. Kwok Residence (No. 8, 9, 10)", "category": "村民住宅", "village_id": "SHLP", "interviewee_ids": ["SHLP_I08"], "relationship_note": "石榴埔 8.9.10 號：石榴埔郭婆婆（SHLP_I08，80多歲，夫姓羅，白芒嫁入；育有四子、兩子已婚，次子之妻離開後與兩名孫女同住）。注意：與莫家村 30 號看屋之「莫家村郭婆婆」（MJC_I05，無子無女）並無關聯，為不同受訪者。", "coordinate_source": "User calibrated on map", "dms_raw": "22.273885, 113.930414", "location_certainty": "exact", "verification_status": "human_verified"}, "geometry": {"type": "Point", "coordinates": [113.930414, 22.273885]}}]};
+const VOYANT_URLS = {
+      SLP: "https://voyant-tools.org/?corpus=f173d7d244545daf47cff7d4600df6b4",
+      HLP: "https://voyant-tools.org/?corpus=d3a514bd3ce2d61993bc05d14da33330",
+      HKW: "https://voyant-tools.org/?corpus=603b7d29d37fad33e6ddd72a9a5e2df4",
+      SHLP: "https://voyant-tools.org/?corpus=cbfcf81281dce11060d88dfb498119c8",
+      MJC: "https://voyant-tools.org/?corpus=db35f7096d69db43163a094f314d78ee",
+      SMJ: "https://voyant-tools.org/?corpus=bb08e00427c6418d358a5deeb5f4c8fb",
+      LJT: "https://voyant-tools.org/?corpus=4b0088ba5e405a9d37d67d8a7507a8d0"
+    };
+const TOP_TERMS = {
+      SLP: ["神位 (42)", "東涌 (30)", "祖先 (20)", "過繼 (19)", "侯王廟 (13)", "新抱 (12)", "群英堂 (10)", "分家 (10)"],
+      HLP: ["神位 (25)", "拜 (22)", "東涌 (21)", "大王爺 (19)", "工作 (17)", "侯王廟 (14)", "祖先 (13)", "木箱 (9)"],
+      HKW: ["神位 (38)", "東涌 (31)", "黃家圍 (27)", "龍井頭 (11)", "侯王廟 (11)", "祖先 (10)", "分家 (9)", "祠堂 (7)"],
+      SHLP: ["石榴埔村 (13)", "東涌 (9)", "婆婆 (9)", "妖精 (8)", "美國 (6)", "羅錦輝 (6)", "祠堂 (4)", "酬神 (3)"],
+      MJC: ["莫家村 (30)", "莫樹玲 (21)", "分家 (21)", "村長 (20)", "祭祖 (12)", "青衣 (8)", "財產 (8)", "莫裕生堂 (5)"],
+      SMJ: ["石門甲村 (6)", "華都 (3)", "莊朱才 (3)", "避邪 (2)", "海員 (2)", "祠堂 (2)", "侯王爺座鎮 (2)", "雜姓村 (1)"],
+      LJT: ["神位 (20)", "屋企人 (10)", "拜 (9)", "分家 (9)", "龍井頭 (8)", "侯王 (7)", "祖先 (5)", "木箱 (5)"]
+    };
+const EMBEDDED_ANALYSIS = [
+      { village_id: "SLP", village_name_zh: "上嶺皮", village_name_en: "Sheung Ling Pei", doc_ids: "T03D02", page_range: "p.01-p.29", main_surnames: "何; 李; 鄭; 曾; 羅; 戴", themes: ["農業與生計", "宗教與儀式", "地方記憶", "宗族與親屬", "節慶與社群活動", "原居民與身分", "居住與房屋"], interviewees: [{ interviewee_id: "SLP_I01", name_or_code: "何金娣", age_or_generation: "60歲", page_range: "p.02" }, { interviewee_id: "SLP_I02", name_or_code: "李先生（福記號老闆）", age_or_generation: "60多歲", page_range: "p.02-p.03" }, { interviewee_id: "SLP_I03", name_or_code: "鄺太", age_or_generation: "37歲", page_range: "p.04" }, { interviewee_id: "SLP_I04", name_or_code: "李老太（本姓鄭）", age_or_generation: "84歲", page_range: "p.06-p.14" }, { interviewee_id: "SLP_I05", name_or_code: "何福林（何伯）", age_or_generation: "64歲", page_range: "p.15-p.18" }, { interviewee_id: "SLP_I06", name_or_code: "受訪者 A（上嶺皮未具名男村民）", age_or_generation: "unknown", page_range: "p.19-p.22" }, { interviewee_id: "SLP_I07", name_or_code: "鄭滿洪", age_or_generation: "61歲", page_range: "p.23-p.29" }], network_findings: "45 items, 165 links, 6 clusters" },
+      { village_id: "HLP", village_name_zh: "下嶺皮", village_name_en: "Ha Ling Pei", doc_ids: "T03D03", page_range: "p.02-p.19", main_surnames: "孔; 楊; 黃; 鍾; 朱; 羅", themes: ["海員與外出工作", "土地、賠償與發展", "宗族與親屬", "宗教與儀式", "遷徙與離村", "居住與房屋"], interviewees: [{ interviewee_id: "HLP_I01", name_or_code: "孔吉祥", age_or_generation: "85歲", page_range: "p.02-p.04" }, { interviewee_id: "HLP_I02", name_or_code: "楊先生", age_or_generation: "40多歲", page_range: "p.05-p.07" }, { interviewee_id: "HLP_I03", name_or_code: "孔伯", age_or_generation: "81歲", page_range: "p.08-p.09" }, { interviewee_id: "HLP_I04", name_or_code: "馮嬌", age_or_generation: "75歲", page_range: "p.10-p.12" }, { interviewee_id: "HLP_I05", name_or_code: "鍾老太（本姓羅）", age_or_generation: "70歲", page_range: "p.13-p.14" }, { interviewee_id: "HLP_I06", name_or_code: "張美拉", age_or_generation: "75歲", page_range: "p.15-p.17" }, { interviewee_id: "HLP_I07", name_or_code: "孔太", age_or_generation: "61歲", page_range: "p.18-p.19" }], network_findings: "45 items, 156 links, 6 clusters" },
+      { village_id: "HKW", village_name_zh: "黃家圍", village_name_en: "Wong Ka Wai", doc_ids: "T03D04", page_range: "p.01-p.25", main_surnames: "黃", themes: ["農業與生計", "公共設施與村務", "宗族與親屬", "遷徙與離村", "宗教與儀式", "土地、賠償與發展"], interviewees: [{ interviewee_id: "HKW_I01", name_or_code: "黃家圍老婦（K1）", age_or_generation: "70餘歲", page_range: "p.03" }, { interviewee_id: "HKW_I02", name_or_code: "黃太（李氏）", age_or_generation: "unknown", page_range: "p.04" }, { interviewee_id: "HKW_I03", name_or_code: "黃偉民", age_or_generation: "24歲", page_range: "p.05-p.06" }, { interviewee_id: "HKW_I04", name_or_code: "黃先生（72歲）及黃太（63歲）", age_or_generation: "72歲; 63歲", page_range: "p.07-p.10" }, { interviewee_id: "HKW_I05", name_or_code: "黃先生（K4）之兒子", age_or_generation: "約30–40歲", page_range: "p.11" }, { interviewee_id: "HKW_I06", name_or_code: "黃樹榕", age_or_generation: "76歲", page_range: "p.13-p.16" }, { interviewee_id: "HKW_I07", name_or_code: "黃樹榕（K7）之兒子", age_or_generation: "unknown", page_range: "p.17" }, { interviewee_id: "HKW_I08", name_or_code: "黃結林", age_or_generation: "66歲", page_range: "p.18-p.23" }, { interviewee_id: "HKW_I09", name_or_code: "黃結林細女", age_or_generation: "20多歲", page_range: "p.24" }, { interviewee_id: "HKW_I10", name_or_code: "侯王廟旁黃先生", age_or_generation: "unknown", page_range: "p.25" }], network_findings: "45 items, 173 links, 4 clusters" },
+      { village_id: "SHLP", village_name_zh: "石榴埔", village_name_en: "Shek Lau Po", doc_ids: "T03D06", page_range: "p.02-p.10", main_surnames: "羅; 曾; 文; 余", themes: ["居住與房屋", "宗族與親屬", "宗教與儀式", "海員與外出工作", "農業與生計", "地方記憶"], interviewees: [{ interviewee_id: "SHLP_I01", name_or_code: "羅際群", age_or_generation: "70餘歲", page_range: "p.02" }, { interviewee_id: "SHLP_I02", name_or_code: "羅張氏（石榴埔3號婆婆）", age_or_generation: "65歲", page_range: "p.03-p.04" }, { interviewee_id: "SHLP_I04", name_or_code: "李婆婆（羅門李氏，6號）", age_or_generation: "70多歲", page_range: "p.05" }, { interviewee_id: "SHLP_I05", name_or_code: "羅錦輝（原名羅金帶）", age_or_generation: "unknown", page_range: "p.06" }, { interviewee_id: "SHLP_I06", name_or_code: "羅錦輝之母親", age_or_generation: "67歲", page_range: "p.07" }, { interviewee_id: "SHLP_I07", name_or_code: "余錦輝", age_or_generation: "67歲", page_range: "p.08" }, { interviewee_id: "SHLP_I08", name_or_code: "郭婆婆", age_or_generation: "80多歲", page_range: "p.09" }, { interviewee_id: "SHLP_I09", name_or_code: "李婆婆（明記士多住客）", age_or_generation: "unknown", page_range: "p.10" }], network_findings: "35 items, 78 links, 6 clusters" },
+      { village_id: "MJC", village_name_zh: "莫家村", village_name_en: "Mok Ka", doc_ids: "T03D08", page_range: "p.01-p.22", main_surnames: "莫", themes: ["原居民與身分", "宗族與親屬", "宗教與儀式", "土地、賠償與發展", "農業與生計", "地方記憶"], interviewees: [{ interviewee_id: "MJC_I01", name_or_code: "莫樹玲", age_or_generation: "65歲", page_range: "p.02-p.09; p.11-p.16" }, { interviewee_id: "MJC_I02", name_or_code: "莫羅玉妹（莫太）", age_or_generation: "60歲", page_range: "p.07-p.09; p.14-p.16" }, { interviewee_id: "MJC_I03", name_or_code: "莫樹玲二女婿", age_or_generation: "unknown", page_range: "p.16" }, { interviewee_id: "MJC_I04", name_or_code: "吳嬸", age_or_generation: "unknown", page_range: "p.19" }, { interviewee_id: "MJC_I05", name_or_code: "郭婆婆", age_or_generation: "unknown", page_range: "p.20" }, { interviewee_id: "MJC_I06", name_or_code: "黃火蘭", age_or_generation: "75歲", page_range: "p.22" }], network_findings: "45 items, 218 links, 2 clusters" },
+      { village_id: "SMJ", village_name_zh: "石門甲", village_name_en: "Shek Mun Kap", doc_ids: "T03D09", page_range: "p.01-p.05", main_surnames: "羅; 莊", themes: ["海員與外出工作", "地方記憶", "公共設施與村務", "宗教與儀式", "遷徙與離村"], interviewees: [{ interviewee_id: "SMJ_I01", name_or_code: "羅伯", age_or_generation: "80多歲", page_range: "p.02-p.03" }, { interviewee_id: "SMJ_I02", name_or_code: "莊朱才", age_or_generation: "72歲", page_range: "p.04" }, { interviewee_id: "SMJ_I03", name_or_code: "莊世雄（莊村長次子）", age_or_generation: "18歲", page_range: "p.04-p.05" }], network_findings: "25 items, 43 links, 9 clusters" },
+      { village_id: "LJT", village_name_zh: "龍井頭", village_name_en: "Lung Tseng Tau", doc_ids: "T03D10", page_range: "p.01-p.08", main_surnames: "陳; 孔", themes: ["居住與房屋", "宗族與親屬", "宗教與儀式", "土地、賠償與發展", "農業與生計"], interviewees: [{ interviewee_id: "LJT_I01", name_or_code: "陳伯", age_or_generation: "80歲", page_range: "p.03" }, { interviewee_id: "LJT_I02", name_or_code: "陳老太（不肯說自己名字）", age_or_generation: "80歲", page_range: "p.05-p.08" }], network_findings: "35 items, 65 links, 5 clusters" }
+    ];
+const LANDMARK_DESCS = {
+      LM_HWT: {
+        type_label: "古廟／全東涌信仰核心",
+        summary: "清朝已存在現址之東涌核心廟宇，政府發展東涌時承諾保留。",
+        points: [
+          { label: "一般村民", text: "家中動土、裝冷氣、安灶君或婚嫁均先問侯王擇日，並請回「侯王爺座鎮」與「侯王寶璽」紙符。" },
+          { label: "各村花炮會", text: "農曆八月侯王誕連演五日四夜神功戲，由廟祝主持「問杯」投炮（共二十炮）。" },
+          { label: "商戶記憶", text: "福記號李先生早年曾於神功戲期間，提汽水與食品到廟前空地售賣。" }
+        ]
+      },
+      LM_YTT: {
+        type_label: "村口古廟",
+        summary: "位於石門甲村口之古廟。",
+        points: [
+          { label: "跨村信眾", text: "除石門甲村民外，亦承載鄰村日常祈福——如石榴埔羅張氏（3號婆婆）年頭求福、年尾酬神必至此廟。" }
+        ]
+      },
+      LM_LHM: {
+        type_label: "佛教寺院",
+        summary: "石門甲一帶佛教寺院，寺旁設土地神龕並存建寺碑刻。",
+        points: [
+          { label: "修行與寄居", text: "為地方長者與信眾之修行寄居場所；石榴埔受訪者余錦輝提及其太太往羅漢寺居住未再返村。" }
+        ]
+      },
+      LM_MYST: {
+        type_label: "莫氏第三房祠堂",
+        summary: "始建於 1919 年、1972 年倒塌後於 1980–1981 年由村長莫樹玲籌劃出售祖產土地重建；堂前設有球場。",
+        points: [
+          { label: "宗族儀式", text: "為莫氏第三房（莫裕生後人）祭祀核心，新年男丁及未婚女子可上香（已婚女子不可），並張貼婚名紅紙。" },
+          { label: "紅白宴席", text: "1992 年 1 月堂兄莫樹生做三七，由村長統籌於祠堂擺酒 14 圍。" },
+          { label: "青年空間", text: "堂前空地球場亦曾供村中青年舉辦小型足球賽。" }
+        ]
+      },
+      LM_TVO: {
+        type_label: "三村共用鄉公所",
+        summary: "由黃家圍、下嶺皮與龍井頭三村共有之公共議事與村務場所。",
+        points: [
+          { label: "跨村協作", text: "黃家圍受訪者常將此處視作「公所／祠堂」，見證三村聯防與公共事務協作。" }
+        ]
+      },
+      LM_SMKO: {
+        type_label: "雜姓村鄉公所",
+        summary: "1988 年重建之石門甲村公所，內設神位。",
+        points: [
+          { label: "公共共享", text: "作為雜姓村共用空間，全村村民皆持有鎖匙，兼具村務集會與共同祭祀功能。" }
+        ]
+      },
+      LM_KYT: {
+        type_label: "上嶺皮公共堂所（前身私塾）",
+        summary: "由上嶺皮十多姓村民合資興建，1970 年代由一層重建為兩層，由村長鄭滿洪打掃管理，堂內無神位。",
+        points: [
+          { label: "喜慶空間", text: "供全村村民結婚、滿月擺酒，而非單一宗族祠堂。" },
+          { label: "記憶差異", text: "受訪者 A 曾誤以為年卅晚到此拜祖先，其餘村民則證實堂內無神位。" }
+        ]
+      },
+      LM_TSL: {
+        type_label: "傳統酒樓／食肆",
+        summary: "馬灣涌一帶具代表性的社區酒樓（又作東升酒樓）。",
+        points: [
+          { label: "農產銷路", text: "龍井頭村民曾以 4–6 元一斤售賣自種生菜予東昇樓。" },
+          { label: "社區地標", text: "為村民宴席聚會與馬灣涌口岸周邊之重要方位參照。" }
+        ]
+      },
+      LM_MKS: {
+        type_label: "傳統士多／雜貨小店",
+        summary: "位於馬灣涌東昇樓對面的傳統士多，販售日用雜貨兼作社區落腳點。",
+        points: [
+          { label: "住客口述", text: "T03D06 p.10 受訪者李婆婆（丈夫姓羅，祖屋在石榴埔、每朝回村餵雞）現居於此。" },
+          { label: "研究者備註", text: "Luna 推斷此位李婆婆與 p.05 石榴埔 6 號獨居李婆婆可能並非同一人。" }
+        ]
+      },
+      LM_TCF: {
+        type_label: "清代海防古蹟",
+        summary: "清代駐軍炮台（村民稱「古堡」），政府發展東涌時承諾保留之歷史建築。",
+        points: [
+          { label: "家族祖墳", text: "「古堡後山」為石榴埔羅錦輝同宗五戶之祖墳墓地，每年農曆三月及九月拜山。" }
+        ]
+      },
+      LM_ST: {
+        type_label: "鄰近聚落與舊礦場地帶",
+        summary: "東涌西側鄰村，昔日曾設礦場。",
+        points: [
+          { label: "跨村姻親", text: "與上嶺皮往來密切：李老太原居䃟頭、村長鄭滿洪女婿亦為䃟頭村人。" },
+          { label: "生計網絡", text: "福記號李先生未開士多前，曾挑貨物往䃟頭礦場零售。" }
+        ]
+      }
+    };
+const VILLAGE_NET_COLORS = {
+      SLP: "#8c3b2b", HLP: "#1d6f72", HKW: "#b4690e",
+      SHLP: "#6b4c7a", MJC: "#2b6cb0", SMJ: "#2f855a",
+      LJT: "#c05621", EXT: "#57534e"
+    };
+const NETWORK_CLUSTERS = [
+      { id: "c1", title: "上嶺皮・李老太家（三代）與䃟頭／牛凹", x: 20, y: 18, w: 345, h: 195, group: "both" },
+      { id: "c2", title: "莫家村・村長莫樹玲家與跨村婚嫁", x: 385, y: 18, w: 350, h: 195, group: "both" },
+      { id: "c3", title: "石榴埔・羅氏與多村婚嫁網絡", x: 755, y: 18, w: 345, h: 195, group: "both" },
+      { id: "c4", title: "黃家圍・各房父子與跨村人際", x: 20, y: 235, w: 525, h: 205, group: "both" },
+      { id: "c5", title: "下嶺皮・孔氏與跨村姻親", x: 565, y: 235, w: 535, h: 205, group: "both" },
+      { id: "c6", title: "石門甲・莊氏父子", x: 20, y: 462, w: 345, h: 145, group: "family" },
+      { id: "c7", title: "龍井頭・跨村婚嫁", x: 385, y: 462, w: 350, h: 145, group: "cross" },
+      { id: "c8", title: "上嶺皮・村長鄭滿洪與䃟頭姻親", x: 755, y: 462, w: 345, h: 145, group: "cross" }
+    ];
+const NETWORK_NODES = [
+      // Cluster 1: SLP Lee family
+      { id: "SLP_I04", label: "李老太 (84)", sub: "上嶺皮・本姓鄭", v: "SLP", x: 110, y: 92, sid: "SLP_I04" },
+      { id: "SLP_I02", label: "李先生", sub: "福記號老闆", v: "SLP", x: 265, y: 92, sid: "SLP_I02" },
+      { id: "SLP_I03", label: "鄺太 (37)", sub: "居沙田", v: "SLP", x: 265, y: 168, sid: "SLP_I03" },
+      { id: "EXT_ST1", label: "䃟頭（原居）", sub: "外村", v: "EXT", x: 110, y: 168 },
+      // Cluster 2: MJC
+      { id: "MJC_I01", label: "莫樹玲 (65)", sub: "莫家村村長", v: "MJC", x: 475, y: 92, sid: "MJC_I01" },
+      { id: "MJC_I02", label: "莫羅玉妹 (60)", sub: "石榴埔嫁入", v: "MJC", x: 635, y: 92, sid: "MJC_I02" },
+      { id: "MJC_I03", label: "二女婿", sub: "貝澳採海產", v: "MJC", x: 475, y: 168, sid: "MJC_I03" },
+      { id: "MJC_I04", label: "吳嬸", sub: "塘福水口嫁入", v: "MJC", x: 635, y: 168, sid: "MJC_I04" },
+      // Cluster 3: SHLP
+      { id: "SHLP_I05", label: "羅錦輝", sub: "石榴埔村長", v: "SHLP", x: 845, y: 88, sid: "SHLP_I05" },
+      { id: "SHLP_I06", label: "羅錦輝之母", sub: "67歲・23號", v: "SHLP", x: 1005, y: 88, sid: "SHLP_I06" },
+      { id: "SHLP_I04", label: "李婆婆 (6號)", sub: "石門甲嫁入", v: "SHLP", x: 845, y: 168, sid: "SHLP_I04" },
+      { id: "SHLP_I02", label: "羅張氏 (3號)", sub: "茅坪客家人", v: "SHLP", x: 965, y: 168, sid: "SHLP_I02" },
+      { id: "SHLP_I08", label: "郭婆婆", sub: "白芒嫁入", v: "SHLP", x: 1052, y: 168, sid: "SHLP_I08" },
+      // Cluster 4: HKW
+      { id: "HKW_I04", label: "黃生／黃太", sub: "屋ⓑ (72/63)", v: "HKW", x: 105, y: 308, sid: "HKW_I04" },
+      { id: "HKW_I05", label: "黃生之子", sub: "約30-40歲", v: "HKW", x: 105, y: 392, sid: "HKW_I05" },
+      { id: "HKW_I06", label: "黃樹榕 (76)", sub: "第三房 C1/C2", v: "HKW", x: 270, y: 308, sid: "HKW_I06" },
+      { id: "HKW_I07", label: "黃樹榕之子", sub: "黃家圍", v: "HKW", x: 270, y: 392, sid: "HKW_I07" },
+      { id: "HKW_I08", label: "黃結林 (66)", sub: "村長・第四房", v: "HKW", x: 440, y: 308, sid: "HKW_I08" },
+      { id: "HKW_I09", label: "黃結林細女", sub: "20多歲", v: "HKW", x: 440, y: 392, sid: "HKW_I09" },
+      // Cluster 5: HLP
+      { id: "HLP_I01", label: "孔吉祥 (85)", sub: "下嶺皮・孔氏", v: "HLP", x: 660, y: 308, sid: "HLP_I01" },
+      { id: "EXT_KCL", label: "孔昭臨", sub: "過繼房・聯和號", v: "EXT", x: 660, y: 392 },
+      { id: "HLP_I03", label: "孔伯 (81)", sub: "姐嫁上嶺皮", v: "HLP", x: 830, y: 308, sid: "HLP_I03" },
+      { id: "HLP_I05", label: "鍾老太 (70)", sub: "石門甲嫁入", v: "HLP", x: 830, y: 392, sid: "HLP_I05" },
+      { id: "HLP_I06", label: "張美拉 (75)", sub: "大澳嫁入", v: "HLP", x: 1000, y: 308, sid: "HLP_I06" },
+      { id: "HKW_I02", label: "黃太（李氏）", sub: "沙螺灣嫁入", v: "HKW", x: 1000, y: 392, sid: "HKW_I02" },
+      // Cluster 6: SMJ
+      { id: "SMJ_I02", label: "莊朱才 (72)", sub: "石門甲村長", v: "SMJ", x: 110, y: 545, sid: "SMJ_I02" },
+      { id: "SMJ_I03", label: "莊世雄 (18)", sub: "莊村長次子", v: "SMJ", x: 270, y: 545, sid: "SMJ_I03" },
+      // Cluster 7: LJT
+      { id: "LJT_I02", label: "陳老太 (80)", sub: "龍井頭・屋ⓑ", v: "LJT", x: 475, y: 545, sid: "LJT_I02" },
+      { id: "EXT_HLP", label: "下嶺皮（娘家）", sub: "跨村婚嫁", v: "HLP", x: 640, y: 545 },
+      // Cluster 8: SLP CMH
+      { id: "SLP_I07", label: "鄭滿洪 (61)", sub: "上嶺皮村長", v: "SLP", x: 845, y: 545, sid: "SLP_I07" },
+      { id: "EXT_ST2", label: "䃟頭村女婿", sub: "跨村姻親", v: "EXT", x: 1010, y: 545 }
+    ];
+const NETWORK_EDGES = [
+      { from: "SLP_I04", to: "SLP_I02", label: "母子", type: "family" },
+      { from: "SLP_I02", to: "SLP_I03", label: "父女", type: "family" },
+      { from: "EXT_ST1", to: "SLP_I04", label: "嫁入上嶺皮", type: "cross" },
+      { from: "MJC_I01", to: "MJC_I02", label: "夫妻（表親）", type: "family" },
+      { from: "MJC_I01", to: "MJC_I03", label: "翁婿", type: "family" },
+      { from: "MJC_I02", to: "SHLP_I05", label: "娘家石榴埔", type: "cross" },
+      { from: "SHLP_I06", to: "SHLP_I05", label: "母子", type: "family" },
+      { from: "HKW_I04", to: "HKW_I05", label: "父子", type: "family" },
+      { from: "HKW_I06", to: "HKW_I07", label: "父子", type: "family" },
+      { from: "HKW_I08", to: "HKW_I09", label: "父女", type: "family" },
+      { from: "HKW_I09", to: "HLP_I01", label: "好友（孔姪孫女）", type: "cross" },
+      { from: "HLP_I01", to: "EXT_KCL", label: "過繼房", type: "family" },
+      { from: "SMJ_I02", to: "SMJ_I03", label: "父子", type: "family" },
+      { from: "EXT_HLP", to: "LJT_I02", label: "嫁入龍井頭", type: "cross" },
+      { from: "SLP_I07", to: "EXT_ST2", label: "翁婿", type: "cross" }
+    ];
+
+const STORIES = window.EMBEDDED_STORIES || {};
+const CLEAN_NETS = window.CLEAN_NETWORKS || {};
+const MIG_FLOWS = window.MIGRATION_FLOWS || [];
+const WORD_FLOWS = window.WORD_FLOW_DATA || {};
+const V_PROFILES = window.VILLAGE_PROFILES || {};
+const I_PROFILES = window.INTERVIEWEE_PROFILES || {};
+
+const SOURCE_FILE_MAP = {
+  SLP: "T03D02_完整轉錄.txt（上嶺皮）",
+  HLP: "T03D03_完整轉錄.txt（下嶺皮）",
+  HKW: "T03D04_完整轉錄.txt（黃家圍）",
+  SHLP: "T03D06_完整轉錄.txt（石榴埔）",
+  MJC: "T03D08_完整轉錄.txt（莫家村）",
+  SMJ: "T03D09_完整轉錄.txt（石門甲）",
+  LJT: "T03D10_完整轉錄.txt（龍井頭）"
+};
+
+const CATEGORY_COLORS = {
+  "村民住宅": "#9A6318",
+  "宗教與儀式場所": "#B42318",
+  "公共設施與村務": "#1F5F5B",
+  "商號與社區地標": "#2563eb",
+  "歷史古蹟與地景": "#6D28D9",
+  "周邊聚落與地景": "#5C564F"
+};
+
+const THEME_BAR_COLORS = ["#b91c1c", "#0f766e", "#2563eb", "#d97706", "#7c3aed"];
+
+function escHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// ==================== 3. FOLLOW-UP RESEARCH NOTES (localStorage) ====================
+const NOTES_KEY = "tc1992_research_notes_v3";
+const DEFAULT_SEED_NOTES = {
+  "village:SLP": [
+    {
+      id: "seed_slp_1",
+      author: "Luna",
+      date: "2026-12-02",
+      content: "受訪者 A（上嶺皮未具名男村民）有幾頁篇幅未註名，但地圖標記了戴先生，且筆記遺漏前一頁頁碼，個人推斷受訪者 A 很可能即為戴先生。"
+    }
+  ],
+  "village:SHLP": [
+    {
+      id: "seed_shlp_1",
+      author: "Luna",
+      date: "2026-12-02",
+      content: "住在明記士多的李婆婆與石榴埔 6 號獨居的羅門李氏李婆婆可能並非同一人（居住狀態不同，且羅、李皆常見姓氏），暫分開標記並將士多李婆婆連結至明記士多。"
+    },
+    {
+      id: "seed_shlp_2",
+      author: "Luna",
+      date: "2026-12-02",
+      content: "石榴埔 8.9.10 號郭婆婆（SHLP_I08，夫姓羅、育有四子）與莫家村 30 號看屋之郭婆婆（MJC_I05，丈夫已亡、無子無女）已核實為兩位不同受訪者。"
+    }
+  ],
+  "village:MJC": [
+    {
+      id: "seed_mjc_1",
+      author: "Luna",
+      date: "2026-12-02",
+      content: "舊地圖已確認莫家村 30 號為村長之弟家（T03D08 p.21 記屋主不在家，有郭婆婆看屋）。莫家村僅有一位郭婆婆（MJC_I05，p.20 所記 15/2/91 疑為 15/2/92 筆誤），與石榴埔郭婆婆不同。"
+    }
+  ],
+  "interviewee:MJC_I05": [
+    {
+      id: "seed_mjc_i05",
+      author: "Luna",
+      date: "2026-12-02",
+      content: "核對 T03D08 p.20–p.21 與舊地圖：莫家村 30 號屬村長之弟家，由莫家村郭婆婆看屋；已與石榴埔 8.9.10 號郭婆婆（SHLP_I08）區分。"
+    }
+  ]
+};
+
+function loadAllNotes() {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SEED_NOTES));
+}
+function saveAllNotes(data) {
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(data)); } catch (e) {}
+}
+let allNotes = loadAllNotes();
+let lastAuthor = "Luna";
+
+function renderNotesSection(scopeKey, containerId) {
+  const list = allNotes[scopeKey] || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const itemsHtml = list.length ? list.map(n => `
+    <div class="note-item" id="note_${escHtml(n.id)}">
+      <div class="note-meta">
+        <span><span class="note-author">${escHtml(n.author)}</span> · ${escHtml(n.date)}</span>
+        <span class="note-ops">
+          <button class="note-op-btn" onclick="editNote('${escHtml(scopeKey)}','${escHtml(n.id)}','${escHtml(containerId)}')">編輯</button>
+          <button class="note-op-btn" onclick="deleteNote('${escHtml(scopeKey)}','${escHtml(n.id)}','${escHtml(containerId)}')">刪除</button>
+        </span>
+      </div>
+      <div class="note-text">${escHtml(n.content)}</div>
+    </div>
+  `).join("") : `<div style="font-size:11.5px;color:#57534e;margin-bottom:6px;">尚無跟進筆記，可在下方新增研究紀錄。</div>`;
+
+  return `
+    <div class="notes-box" id="${escHtml(containerId)}">
+      ${itemsHtml}
+      <div class="note-form">
+        <input type="hidden" id="${escHtml(containerId)}_editId" value="" />
+        <div class="note-form-row">
+          <input type="text" id="${escHtml(containerId)}_author" value="${escHtml(lastAuthor)}" placeholder="研究者姓名" style="flex:1;" />
+          <input type="date" id="${escHtml(containerId)}_date" value="${today}" style="width:136px;" />
+        </div>
+        <textarea id="${escHtml(containerId)}_content" placeholder="輸入跟進研究筆記、檔案核對或修正內容…"></textarea>
+        <div class="note-form-actions">
+          <span class="save-toast" id="${escHtml(containerId)}_toast">✓ 已即時保存</span>
+          <div style="display:flex;gap:6px;">
+            <button class="dr-btn" style="padding:5px 9px;" onclick="exportNotesJson()">匯出 JSON</button>
+            <button class="dr-btn primary" style="padding:5px 12px;" onclick="submitNote('${escHtml(scopeKey)}','${escHtml(containerId)}')">保存筆記</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function submitNote(scopeKey, containerId) {
+  const authorEl = document.getElementById(containerId + "_author");
+  const dateEl = document.getElementById(containerId + "_date");
+  const contentEl = document.getElementById(containerId + "_content");
+  const editIdEl = document.getElementById(containerId + "_editId");
+  const content = (contentEl.value || "").trim();
+  if (!content) { contentEl.focus(); return; }
+  const author = (authorEl.value || "研究者").trim();
+  const date = dateEl.value || new Date().toISOString().slice(0, 10);
+  lastAuthor = author;
+  if (!allNotes[scopeKey]) allNotes[scopeKey] = [];
+  if (editIdEl.value) {
+    const target = allNotes[scopeKey].find(n => n.id === editIdEl.value);
+    if (target) { target.author = author; target.date = date; target.content = content; }
+  } else {
+    allNotes[scopeKey].unshift({ id: "n_" + Date.now(), author, date, content });
+  }
+  saveAllNotes(allNotes);
+  const box = document.getElementById(containerId);
+  if (box) {
+    box.outerHTML = renderNotesSection(scopeKey, containerId);
+    const toast = document.getElementById(containerId + "_toast");
+    if (toast) { toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 1800); }
+  }
+}
+
+function editNote(scopeKey, noteId, containerId) {
+  const n = (allNotes[scopeKey] || []).find(x => x.id === noteId);
+  if (!n) return;
+  document.getElementById(containerId + "_editId").value = n.id;
+  document.getElementById(containerId + "_author").value = n.author;
+  document.getElementById(containerId + "_date").value = n.date;
+  document.getElementById(containerId + "_content").value = n.content;
+  document.getElementById(containerId + "_content").focus();
+}
+
+function deleteNote(scopeKey, noteId, containerId) {
+  if (!confirm("確定刪除此條跟進筆記？")) return;
+  allNotes[scopeKey] = (allNotes[scopeKey] || []).filter(x => x.id !== noteId);
+  saveAllNotes(allNotes);
+  const box = document.getElementById(containerId);
+  if (box) box.outerHTML = renderNotesSection(scopeKey, containerId);
+}
+
+function exportNotesJson() {
+  const blob = new Blob([JSON.stringify(allNotes, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tung_chung_1992_followup_notes.json";
+  a.click();
+}
+
+// ==================== 4. LEAFLET MAP SETUP ====================
+const map = L.map("map", { zoomControl: true, maxZoom: 20 }).setView([22.2752, 113.9332], 15);
+window._tcMap = map;
+
+const hkLandsdBase = L.tileLayer("https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/basemap/wgs84/{z}/{x}/{y}.png", {
+  maxZoom: 20, attribution: "© 香港地政總署 LandsD"
+});
+const hkLandsdLabel = L.tileLayer("https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/label/hk/tc/wgs84/{z}/{x}/{y}.png", {
+  maxZoom: 20
+});
+const hkLandsdGroup = L.layerGroup([hkLandsdBase, hkLandsdLabel]).addTo(map);
+
+const esriSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19, attribution: "© Esri Imagery"
+});
+const esriStreetLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19, attribution: "© Esri"
+});
+
+const HIST_BOUNDS = [[22.260041, 113.913766], [22.298092, 113.950118]];
+const hist1982Layer = L.imageOverlay("./assets/maps/tung-chung-1982-web.png", HIST_BOUNDS, {
+  opacity: 0.55, interactive: false
+});
+
+const villagesLayer = L.layerGroup().addTo(map);
+const residencesLayer = L.layerGroup().addTo(map);
+const landmarksLayer = L.layerGroup().addTo(map);
+const migrationLayer = L.layerGroup().addTo(map);
+const wordFlowLayer = L.layerGroup().addTo(map);
+
+L.control.layers(
+  { "香港地政總署地圖": hkLandsdGroup, "衛星影像 (Esri)": esriSatLayer, "街道圖 (Esri)": esriStreetLayer },
+  { "1982 透明航拍": hist1982Layer, "東涌七村": villagesLayer, "村民住宅": residencesLayer, "功能地標": landmarksLayer },
+  { position: "topright" }
+).addTo(map);
+
+document.getElementById("histOpacity").addEventListener("input", e => {
+  const val = Number(e.target.value);
+  document.getElementById("histVal").textContent = val + "%";
+  hist1982Layer.setOpacity(val / 100);
+});
+
+// ==================== 5. MARKERS & SIDEBAR ====================
+const villageCoords = {};
+const villageMarkers = {};
+const landmarkMarkers = {};
+let calibrationMode = false;
+let activeTab = "villages";
+let activeLmFilter = "ALL";
+let selectedId = null;
+
+function makeCircleIcon(color, size, label, shape) {
+  if (shape === "square") {
+    return L.divIcon({
+      className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: `<div style="width:${size}px;height:${size}px;border-radius:2px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.32);"></div>`
+    });
+  }
+  if (shape === "diamond") {
+    return L.divIcon({
+      className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: `<div style="width:${size}px;height:${size}px;transform:rotate(45deg);background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.32);"></div>`
+    });
+  }
+  if (shape === "roundsq") {
+    return L.divIcon({
+      className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: `<div style="width:${size}px;height:${size}px;border-radius:4px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.32);"></div>`
+    });
+  }
+  return L.divIcon({
+    className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:800;">${label || ""}</div>`
+  });
+}
+
+function renderMapMarkers() {
+  villagesLayer.clearLayers();
+  residencesLayer.clearLayers();
+  landmarksLayer.clearLayers();
+
+  EMBEDDED_VILLAGES.features.forEach(feat => {
+    const p = feat.properties;
+    const vid = p.village_id;
+    const [lon, lat] = feat.geometry.coordinates;
+    villageCoords[vid] = [lat, lon];
+    const vp = V_PROFILES[vid] || {};
+    const ivCount = Object.values(I_PROFILES).filter(x => x.village_id === vid).length;
+
+    const m = L.marker([lat, lon], {
+      icon: makeCircleIcon("#8C3B2B", 26, p.village_name_zh.slice(0, 1), "circle"),
+      draggable: calibrationMode
+    }).addTo(villagesLayer);
+
+    m.bindTooltip(`<strong>${escHtml(p.village_name_zh)}</strong>（${ivCount} 位受訪者）`, { direction: "top", offset: [0, -14] });
+    m.bindPopup(`
+      <div class="pop-title">${escHtml(p.village_name_zh)} <span style="font-size:11px;color:#57534e;font-weight:500;">${escHtml(p.village_name_en || "")}</span></div>
+      <div class="pop-meta">檔案編號：${escHtml(vp.doc_id || vid)} ｜ 受訪者：${ivCount} 人<br/>訪談日期：${escHtml(vp.interview_dates || "1992")}</div>
+      <button class="pop-btn" onclick="openVillageDrawer('${vid}')">開啟村落資料卡 →</button>
+      <button class="pop-btn sec" onclick="activeCnTab='vos';openCleanNetModal('${vid}')">🕸 VOSviewer / Voyant</button>
+    `);
+
+    m.on("click", () => { openVillageDrawer(vid); });
+    m.on("mouseover", ev => { showNetHover(vid, ev.originalEvent); });
+    m.on("mouseout", () => { scheduleHideNetHover(); });
+    m.on("dragend", () => {
+      const pos = m.getLatLng();
+      feat.geometry.coordinates = [Number(pos.lng.toFixed(6)), Number(pos.lat.toFixed(6))];
+      villageCoords[vid] = [pos.lat, pos.lng];
+    });
+    villageMarkers[vid] = m;
+  });
+
+  EMBEDDED_LANDMARKS.features.forEach(feat => {
+    const p = feat.properties;
+    const lid = p.landmark_id;
+    const [lon, lat] = feat.geometry.coordinates;
+    const isRes = p.category === "村民住宅";
+    const color = CATEGORY_COLORS[p.category] || "#0f766e";
+
+    const m = L.marker([lat, lon], {
+      icon: makeCircleIcon(color, isRes ? 14 : (p.category.includes("宗教") || p.category.includes("歷史") ? 13 : 15), "", isRes ? "square" : (p.category.includes("宗教") || p.category.includes("歷史") ? "diamond" : "roundsq")),
+      draggable: calibrationMode
+    }).addTo(isRes ? residencesLayer : landmarksLayer);
+
+    const ids = Array.isArray(p.interviewee_ids) ? p.interviewee_ids : [];
+    const ivBtns = ids.map(id => {
+      const ip = I_PROFILES[id] || STORIES[id];
+      const nm = ip ? ip.name : id;
+      return `<button class="pop-btn" onclick="openIntervieweeDrawer('${escHtml(id)}')">📖 ${escHtml(nm)}</button>`;
+    }).join("");
+
+    const desc = LANDMARK_DESCS[lid];
+    const descHtml = desc ? `<div style="font-size:11.5px;color:#334155;margin:5px 0;line-height:1.5;">${escHtml(desc.summary || "")}</div>` : "";
+    const relHtml = p.relationship_note ? `<div style="font-size:11.5px;color:#475569;margin:4px 0;line-height:1.5;">${escHtml(p.relationship_note)}</div>` : "";
+
+    m.bindTooltip(`<strong>${escHtml(p.name_zh)}</strong> · ${escHtml(p.category)}`, { direction: "top", offset: [0, -8] });
+    m.bindPopup(`
+      <div class="pop-title">${escHtml(p.name_zh)}</div>
+      <div class="pop-meta">${escHtml(p.category)}${p.village_id ? " · " + escHtml((V_PROFILES[p.village_id] || {}).village_name_zh || p.village_id) : ""}</div>
+      ${relHtml}${descHtml}
+      <button class="pop-btn" onclick="openLandmarkDrawer('${escHtml(lid)}')">🏛 開啟建築／地標資料頁 →</button>
+      <div>${ivBtns}</div>
+    `);
+    m.on("click", () => { openLandmarkDrawer(lid); });
+    m.on("dragend", () => {
+      const pos = m.getLatLng();
+      feat.geometry.coordinates = [Number(pos.lng.toFixed(6)), Number(pos.lat.toFixed(6))];
+    });
+    landmarkMarkers[lid] = m;
+  });
+}
+
+function renderSidebar() {
+  const q = (document.getElementById("sbSearch").value || "").trim().toLowerCase();
+  const listEl = document.getElementById("sbList");
+  const resCount = EMBEDDED_LANDMARKS.features.filter(f => f.properties.category === "村民住宅").length;
+  const lmCount = EMBEDDED_LANDMARKS.features.length - resCount;
+  document.getElementById("tabVillages").textContent = `七村 (${EMBEDDED_VILLAGES.features.length})`;
+  document.getElementById("tabRes").textContent = `住宅 (${resCount})`;
+  document.getElementById("tabLm").textContent = `功能地標 (${lmCount})`;
+
+  if (activeTab === "villages") {
+    const cards = EMBEDDED_VILLAGES.features.filter(f => {
+      const p = f.properties;
+      const vid = p.village_id;
+      const ivNames = Object.values(I_PROFILES).filter(x => x.village_id === vid).map(x => x.name).join(" ");
+      return !q || (p.village_name_zh + " " + (p.village_name_en || "") + " " + ivNames).toLowerCase().includes(q);
+    }).map(f => {
+      const p = f.properties;
+      const vid = p.village_id;
+      const vp = V_PROFILES[vid] || {};
+      const ivs = Object.values(I_PROFILES).filter(x => x.village_id === vid);
+      const topTerms = (CLEAN_NETS[vid] ? CLEAN_NETS[vid].nodes.slice(0, 4).map(n => n.label) : (TOP_TERMS[vid] || []).slice(0, 4));
+      return `
+        <div class="sb-card ${selectedId === vid ? "selected" : ""}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"
+             onclick="focusVillage('${vid}')"
+             onmouseenter="showNetHover('${vid}', event)"
+             onmouseleave="scheduleHideNetHover()">
+          <div class="sb-card-top">
+            <div class="sb-card-title"><span class="dot" style="background:#b91c1c;"></span>${escHtml(p.village_name_zh)}</div>
+            <span class="badge">${ivs.length} 位受訪者</span>
+          </div>
+          <div class="sb-card-meta">${escHtml(vp.doc_id || vid)} · ${escHtml(vp.interview_dates || "1992")}</div>
+          <div class="sb-pills">${topTerms.map(t => `<span class="pill">${escHtml(t)}</span>`).join("")}</div>
+        </div>
+      `;
+    }).join("");
+    listEl.innerHTML = cards || `<div style="font-size:12px;color:#57534e;padding:12px;">找不到符合條件的村落。 <button type="button" class="note-op-btn" style="color:#8C3B2B;font-weight:700;margin-left:4px;text-decoration:underline;" onclick="clearSidebarSearch()">清除搜尋</button></div>`;
+  } else if (activeTab === "residences") {
+    const items = EMBEDDED_LANDMARKS.features.filter(f => f.properties.category === "村民住宅").filter(f => {
+      const p = f.properties;
+      return !q || (p.name_zh + " " + (p.relationship_note || "")).toLowerCase().includes(q);
+    });
+    listEl.innerHTML = items.map(f => {
+      const p = f.properties;
+      const ids = p.interviewee_ids || [];
+      return `
+        <div class="sb-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="focusLandmark('${escHtml(p.landmark_id)}')">
+          <div class="sb-card-top">
+            <div class="sb-card-title"><span class="dot" style="background:#d97706;"></span>${escHtml(p.name_zh)}</div>
+            <span class="badge">${ids.length ? ids.length + " 篇原文" : "地圖標記"}</span>
+          </div>
+          <div class="sb-card-meta">${escHtml((p.relationship_note || "").slice(0, 72))}${(p.relationship_note || "").length > 72 ? "…" : ""}</div>
+        </div>
+      `;
+    }).join("") || `<div style="font-size:12px;color:#57534e;padding:12px;">無符合條件的住宅。 <button type="button" class="note-op-btn" style="color:#8C3B2B;font-weight:700;margin-left:4px;text-decoration:underline;" onclick="clearSidebarSearch()">清除搜尋</button></div>`;
+  } else {
+    const funcItems = EMBEDDED_LANDMARKS.features.filter(f => f.properties.category !== "村民住宅");
+    const cats = ["ALL", "宗教與儀式場所", "公共設施與村務", "商號與社區地標", "歷史古蹟與地景", "周邊聚落與地景"];
+    const pills = `<div class="lm-filter-bar">${cats.map(c => {
+      const cnt = c === "ALL" ? funcItems.length : funcItems.filter(f => f.properties.category === c).length;
+      if (c !== "ALL" && cnt === 0) return "";
+      return `<button class="lm-pill ${activeLmFilter === c ? "active" : ""}" onclick="setLmFilter('${c}')">${c === "ALL" ? "全部" : c} (${cnt})</button>`;
+    }).join("")}</div>`;
+
+    const filtered = funcItems.filter(f => {
+      const p = f.properties;
+      if (activeLmFilter !== "ALL" && p.category !== activeLmFilter) return false;
+      return !q || (p.name_zh + " " + p.category + " " + (p.relationship_note || "")).toLowerCase().includes(q);
+    });
+
+    const groups = {};
+    filtered.forEach(f => {
+      const cat = f.properties.category;
+      if (!groups[cat]) groups[cat] = [];
+      groups[cat].push(f);
+    });
+
+    const htmlGroups = Object.keys(groups).map(cat => `
+      <div class="lm-group-title">${escHtml(cat)}（${groups[cat].length}）</div>
+      ${groups[cat].map(f => {
+        const p = f.properties;
+        const c = CATEGORY_COLORS[cat] || "#0f766e";
+        return `
+          <div class="sb-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="focusLandmark('${escHtml(p.landmark_id)}')">
+            <div class="sb-card-top">
+              <div class="sb-card-title"><span class="dot" style="background:${c};"></span>${escHtml(p.name_zh)}</div>
+            </div>
+            <div class="sb-card-meta">${escHtml((p.relationship_note || (LANDMARK_DESCS[p.landmark_id] || {}).summary || "").slice(0, 72))}</div>
+          </div>
+        `;
+      }).join("")}
+    `).join("");
+
+    listEl.innerHTML = pills + (htmlGroups || `<div style="font-size:12px;color:#57534e;padding:12px;">無符合條件的地標。 <button type="button" class="note-op-btn" style="color:#8C3B2B;font-weight:700;margin-left:4px;text-decoration:underline;" onclick="clearSidebarSearch()">清除搜尋</button></div>`);
+  }
+}
+
+function setLmFilter(cat) { activeLmFilter = cat; renderSidebar(); }
+function focusVillage(vid) {
+  selectedId = vid;
+  renderSidebar();
+  const c = villageCoords[vid];
+  if (c) map.flyTo(c, 16, { duration: 0.5 });
+  if (villageMarkers[vid]) villageMarkers[vid].openPopup();
+  openVillageDrawer(vid);
+}
+function focusLandmark(lid) {
+  const m = landmarkMarkers[lid];
+  if (m) {
+    map.flyTo(m.getLatLng(), 17, { duration: 0.5 });
+    m.openPopup();
+  }
+  openLandmarkDrawer(lid);
+}
+
+document.querySelectorAll(".sb-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sb-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    renderSidebar();
+  });
+});
+let _sbSearchTimer = null;
+document.getElementById("sbSearch").addEventListener("input", () => {
+  clearTimeout(_sbSearchTimer);
+  _sbSearchTimer = setTimeout(() => { renderSidebar(); updateStatusAndLegend(); }, 180);
+});
+
+// ==================== 6. RIGHT DRAWER: VILLAGE PROFILE CARD ====================
+function openDrawer() {
+  document.getElementById("drawerPanel").classList.add("open");
+  setTimeout(() => map.invalidateSize(), 240);
+}
+function closeDrawer() {
+  document.getElementById("drawerPanel").classList.remove("open");
+  setTimeout(() => map.invalidateSize(), 240);
+}
+
+
+const LANDMARK_STORY_TERMS = {
+  LM_HWT:  { terms: ["侯王廟", "侯王誕", "侯王寶誕", "侯王爺", "侯王"] },
+  LM_TVO:  { terms: ["三村聯合公所", "三村公所"] },
+  LM_SMKO: { terms: ["石門甲村公所", "公所"], villageOnly: "SMJ" },
+  LM_YTT:  { terms: ["玄壇古廟", "玄壇廟", "玄壇"] },
+  LM_LHM:  { terms: ["羅漢寺"] },
+  LM_TSL:  { terms: ["東昇樓", "東升酒樓", "東昇"] },
+  LM_MKS:  { terms: ["明記士多", "明記"] },
+  LM_ST:   { terms: ["䃟頭"] },
+  LM_TCF:  { terms: ["東涌炮台", "炮台", "古堡"] },
+  LM_KYT:  { terms: ["群英堂"] },
+  LM_MYST: { terms: ["莫裕生堂", "莫氏宗祠", "裕生堂", "祠堂"], villageOnly: "MJC" }
+};
+
+function openLandmarkDrawer(lid) {
+  const feat = EMBEDDED_LANDMARKS.features.find(f => f.properties.landmark_id === lid);
+  if (!feat) return;
+  const p = feat.properties;
+  const [lon, lat] = feat.geometry.coordinates;
+  selectedId = lid;
+  openDrawer();
+
+  const isRes = p.category === "村民住宅";
+  document.getElementById("drCrumb").innerHTML = `<button onclick="closeDrawer()">七村總覽</button> <span>/</span> <span>${isRes ? "村民住宅" : "功能地標"}</span> <span>/</span> <strong>${escHtml(p.name_zh)}</strong>`;
+  document.getElementById("drTitle").textContent = `${p.name_zh}（${isRes ? "住宅檔案" : "功能性建築資料頁"}）`;
+  document.getElementById("drSub").textContent = `${p.category} · WGS84 ${lat.toFixed(5)}, ${lon.toFixed(5)}${p.village_id && V_PROFILES[p.village_id] ? " · " + V_PROFILES[p.village_id].village_name_zh : ""}`;
+
+  const desc = LANDMARK_DESCS[lid];
+  const descPointsHtml = (desc && Array.isArray(desc.points) && desc.points.length)
+    ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">${desc.points.map(pt =>
+        `<div style="background:#FAF7F2;border-left:3px solid #1F5F5B;padding:6px 9px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.55;">
+          <strong style="color:#1F5F5B;">${escHtml(pt.label)}：</strong>${escHtml(pt.text)}
+        </div>`
+      ).join("")}</div>`
+    : "";
+
+  const ctxHtml = `
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>🏛 建築／地標脈絡與田野整理</span></div>
+      ${desc ? `<div style="font-size:11.5px;color:#8C3B2B;font-weight:700;margin-bottom:4px;">${escHtml(desc.type_label || p.category)}</div>
+                <div class="dr-intro">${escHtml(desc.summary || "")}</div>` : ""}
+      ${p.relationship_note ? `<div class="dr-intro" style="margin-top:6px;">${escHtml(p.relationship_note)}</div>` : ""}
+      ${descPointsHtml}
+    </div>
+  `;
+
+  // Collect linked villagers: explicit interviewee_ids + story text mentions
+  const cfg = LANDMARK_STORY_TERMS[lid];
+  const explicitIds = Array.isArray(p.interviewee_ids) ? p.interviewee_ids : [];
+  const linkedMap = {};
+
+  explicitIds.forEach(sid => {
+    if (STORIES[sid]) linkedMap[sid] = { sid, term: p.name_zh, explicit: true };
+  });
+
+  if (cfg) {
+    Object.keys(STORIES).forEach(sid => {
+      if (cfg.villageOnly && !sid.startsWith(cfg.villageOnly + "_")) return;
+      const txt = STORIES[sid].text || "";
+      const hitTerm = cfg.terms.find(t => txt.includes(t));
+      if (hitTerm && !linkedMap[sid]) {
+        linkedMap[sid] = { sid, term: hitTerm, explicit: false };
+      }
+    });
+  }
+
+  const linkedList = Object.values(linkedMap);
+  const villagerCardsHtml = linkedList.length
+    ? linkedList.map(item => {
+        const st = STORIES[item.sid];
+        const ip = I_PROFILES[item.sid] || {};
+        const vid = ip.village_id || item.sid.split("_")[0];
+        const vName = (V_PROFILES[vid] && V_PROFILES[vid].village_name_zh) || vid;
+        const rawTxt = st.text || "";
+        const idx = rawTxt.indexOf(item.term);
+        let snipHtml = "";
+        if (idx !== -1) {
+          const s = Math.max(0, idx - 36), e = Math.min(rawTxt.length, idx + item.term.length + 68);
+          const snippet = (s > 0 ? "…" : "") + rawTxt.slice(s, e).replace(/\n+/g, " ") + (e < rawTxt.length ? "…" : "");
+          const safeTerm = escHtml(item.term);
+          snipHtml = `<div style="margin-top:6px;font-size:12px;line-height:1.6;color:#23201D;background:#FAF7F2;border-left:3px solid #8C3B2B;padding:6px 9px;border-radius:0 6px 6px 0;">${escHtml(snippet).split(safeTerm).join(`<mark style="background:rgba(140,59,43,0.18);color:#8C3B2B;font-weight:700;padding:0 2px;border-radius:3px;">${safeTerm}</mark>`)}</div>`;
+        }
+        return `
+          <div class="iv-card" style="flex-direction:column;align-items:stretch;gap:4px;" onclick="openIntervieweeDrawer('${escHtml(item.sid)}', '${escHtml(item.term).replace(/'/g, "\'")}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <span class="badge" style="margin-right:6px;">${escHtml(vName)}</span>
+                <strong style="font-size:13px;color:#23201D;">${escHtml(st.name || ip.name || item.sid)}</strong>
+              </div>
+              <span style="font-size:11.5px;color:#8C3B2B;font-weight:700;white-space:nowrap;">查看原文與掃描件 →</span>
+            </div>
+            <div style="font-size:11px;color:#57534e;">${escHtml(st.meta || ip.meta || "")}</div>
+            ${snipHtml}
+          </div>
+        `;
+      }).join("")
+    : `<div style="font-size:12px;color:#57534e;padding:8px 0;">目前 1992 年轉錄文本中尚未檢索到直接提及此建築名稱的受訪段落。</div>`;
+
+  const storiesSectionHtml = `
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>📖 村民記述與原文連結（共 ${linkedList.length} 筆）</span></div>
+      <div class="iv-list">${villagerCardsHtml}</div>
+    </div>
+  `;
+
+  document.getElementById("drBody").innerHTML = ctxHtml + storiesSectionHtml + renderNotesSection("landmark_" + lid);
+  document.getElementById("drBody").scrollTop = 0;
+  try { history.replaceState(null, "", "#landmark=" + encodeURIComponent(lid)); } catch (e) {}
+}
+
+function openVillageDrawer(vid) {
+  const vp = V_PROFILES[vid];
+  if (!vp) return;
+  selectedId = vid;
+  renderSidebar();
+  openDrawer();
+
+  const ivs = Object.values(I_PROFILES).filter(x => x.village_id === vid);
+  document.getElementById("drCrumb").innerHTML = `<button onclick="closeDrawer()">七村總覽</button> <span>/</span> <strong>${escHtml(vp.village_name_zh)}</strong>`;
+  document.getElementById("drTitle").textContent = `${vp.village_name_zh} 村落資料卡`;
+  document.getElementById("drSub").textContent = `${vp.village_name_en} · 檔案 ${vp.doc_id} · ${vp.interview_dates} · ${ivs.length} 篇受訪紀錄`;
+
+  // Theme Horizontal Bars
+  const barsHtml = (vp.theme_bars || []).map((b, i) => `
+    <div class="bar-item">
+      <div class="bar-meta"><span>${escHtml(b.label)}</span><strong>${b.pct}%（${b.count} 次）</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${THEME_BAR_COLORS[i % THEME_BAR_COLORS.length]};"></div></div>
+    </div>
+  `).join("");
+
+  // Cleaned High-Freq Keyword Pills
+  const netData = CLEAN_NETS[vid];
+  const kwList = netData ? netData.nodes.slice(0, 12).map(n => n.label) : (vp.top_terms || []);
+  const kwHtml = kwList.map(k => {
+    const inWf = !!WORD_FLOWS[k];
+    return `<span class="kw-pill" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" title="${inWf ? "點擊於地圖顯示「" + escHtml(k) + "」詞語流動圖" : "高頻核心詞"}" onclick="jumpWordFlow('${escHtml(k)}')">${escHtml(k)}${inWf ? " 🌊" : ""}</span>`;
+  }).join("");
+
+  // Interviewee Cards
+  const avatarColors = ["#9a3412", "#0f766e", "#1d4ed8", "#6d28d9", "#b45309", "#be123c"];
+  const ivHtml = ivs.map((ip, idx) => `
+    <div class="iv-item" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="openIntervieweeDrawer('${escHtml(ip.id)}')">
+      <div class="iv-avatar" style="background:${avatarColors[idx % avatarColors.length]};">${escHtml(ip.name.slice(0, 1))}</div>
+      <div class="iv-info">
+        <div class="iv-name">${escHtml(ip.name)} <span style="font-size:10.5px;color:#57534e;font-weight:500;">${escHtml(ip.id)}</span></div>
+        <div class="iv-meta">${escHtml(ip.interview_date)} · ${escHtml(ip.page_span)} · ${escHtml((ip.topics || []).join(" / "))}</div>
+      </div>
+      <span style="color:#57534e;font-size:13px;">→</span>
+    </div>
+  `).join("");
+
+  const repQuote = vp.rep_quote || (ivs[0] && ivs[0].quote) || "";
+  const repBy = vp.rep_quote_by || (ivs[0] && ivs[0].name) || "";
+
+  document.getElementById("drBody").innerHTML = `
+    <div class="dr-actions">
+      <button class="dr-btn primary" onclick="openVillageAllTranscripts('${vid}')">📄 查看全部原文</button>
+      <button class="dr-btn teal" onclick="openVillageScans('${vid}')">🗂 查看掃描件</button>
+      <button class="dr-btn" onclick="openCompareModal('${vid}')">⚖️ 比較其他村落</button>
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>村落簡介與歷史背景</span><span class="badge">${ivs.length} 篇訪談</span></div>
+      <div class="dr-intro">${escHtml(vp.intro || "")}</div>
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>主要主題分布（橫條圖）</span></div>
+      ${barsHtml}
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>高頻核心詞（點擊 🌊 可看詞語流動）</span><span><button class="note-op-btn" onclick="activeCnTab='voyant';openCleanNetModal('${vid}')">☁️ Voyant</button> · <button class="note-op-btn" onclick="activeCnTab='vos';openCleanNetModal('${vid}')">🕸 VOSviewer</button></span></div>
+      <div class="kw-wrap">${kwHtml}</div>
+    </div>
+
+    
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>受訪者名錄（點擊開啟受訪者資料卡）</span><span>${escHtml(vp.interview_dates)}</span></div>
+      <div class="iv-grid">${ivHtml}</div>
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>📝 村落研究跟進筆記（即時保存）</span></div>
+      ${renderNotesSection("village:" + vid, "notes_v_" + vid)}
+    </div>
+  `;
+}
+
+// ==================== 7. RIGHT DRAWER: INTERVIEWEE PROFILE CARD ====================
+let activeScanPage = 1;
+function openIntervieweeDrawer(iid) {
+  const ip = I_PROFILES[iid];
+  const st = STORIES[iid];
+  if (!ip && !st) return;
+  openDrawer();
+
+  const vid = ip ? ip.village_id : iid.split("_")[0];
+  const vName = ip ? ip.village_name : ((V_PROFILES[vid] || {}).village_name_zh || vid);
+  const name = ip ? ip.name : st.name;
+  const meta = ip ? ip.meta : st.meta;
+  const topics = (ip && ip.topics) || [];
+  const quote = (ip && ip.quote) || "";
+  const scan = ip && ip.scan;
+  activeScanPage = (ip && ip.first_page) || 1;
+
+  document.getElementById("drCrumb").innerHTML = `<button onclick="closeDrawer()">七村總覽</button> <span>/</span> <button onclick="openVillageDrawer('${escHtml(vid)}')">${escHtml(vName)}</button> <span>/</span> <strong>${escHtml(name)}</strong>`;
+  document.getElementById("drTitle").textContent = name;
+  document.getElementById("drSub").textContent = `${vName} · ${iid} · ${(ip && ip.interview_date) || "1992"} · ${(ip && ip.page_span) || ""}`;
+
+  const fullText = st ? st.text : "（暫無逐字稿內容）";
+  const srcLabel = SOURCE_FILE_MAP[vid] || vid;
+
+  document.getElementById("drBody").innerHTML = `
+    <button class="back-link" onclick="openVillageDrawer('${escHtml(vid)}')">← 返回「${escHtml(vName)}」村落資料卡</button>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>基本資料（村落・年齡／身分）</span><span class="badge">${escHtml(vName)}</span></div>
+      <div class="dr-intro">${escHtml(meta)}</div>
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>主要談論主題</span></div>
+      <div class="kw-wrap">${topics.map(t => `<span class="pill" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;">${escHtml(t)}</span>`).join("") || '<span class="pill">口述田野訪談</span>'}</div>
+    </div>
+
+    
+
+    <div class="dr-section">
+      <div class="switch-row">
+        <span class="switch-label">📖 閱讀完整訪談（.txt 原文）</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleTxtSw" checked onchange="document.getElementById('ivTxtBox').style.display = this.checked ? 'block' : 'none';" />
+          <span class="slider-sw"></span>
+        </label>
+      </div>
+      <div id="ivTxtBox">
+        <div style="font-size:11px;color:#57534e;margin-bottom:4px;">來源檔案：${escHtml(srcLabel)}</div>
+        <div class="txt-reader">${escHtml(fullText)}</div>
+      </div>
+
+      <div class="switch-row">
+        <span class="switch-label">🗂 檢視原始手稿掃描件（${scan ? (scan.type === "pdf" ? "PDF 第 " + activeScanPage + " 頁" : "PNG 第 " + activeScanPage + " 頁") : "未連結"}）</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleScanSw" onchange="toggleIntervieweeScan('${escHtml(iid)}', this.checked)" />
+          <span class="slider-sw"></span>
+        </label>
+      </div>
+      <div id="ivScanBox" style="display:none;"></div>
+    </div>
+
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>📝 受訪者研究跟進筆記（即時保存）</span></div>
+      ${renderNotesSection("interviewee:" + iid, "notes_i_" + iid)}
+    </div>
+  `;
+}
+
+function buildScanViewerHtml(scan, pageNum, ctxId) {
+  if (!scan) return `<div class="dr-intro">暫無對應掃描件路徑。</div>`;
+  const maxP = scan.pages || 1;
+  const p = Math.max(1, Math.min(maxP, pageNum));
+  const loadId = "scan_load_" + ctxId + "_" + p;
+  const errId = "scan_err_" + ctxId + "_" + p;
+  if (scan.type === "pdf") {
+    const url = `${scan.path}#page=${p}`;
+    return `
+      <div class="scan-viewer">
+        <div class="scan-bar">
+          <span>PDF 掃描件 · 第 ${p} / ${maxP} 頁</span>
+          <div style="display:flex;gap:5px;">
+            <button onclick="stepScan('${ctxId}', ${p - 1})">◀ 上頁</button>
+            <button onclick="stepScan('${ctxId}', ${p + 1})">下頁 ▶</button>
+            <a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">新分頁開啟 ↗</a>
+          </div>
+        </div>
+        <div id="${loadId}" class="load-msg">正在載入 PDF 手稿第 ${p} 頁，請稍候…</div>
+        <iframe class="scan-iframe" title="1992 田野手稿 PDF 第 ${p} 頁" src="${escHtml(url)}" onload="var el=document.getElementById('${loadId}');if(el)el.style.display='none';"></iframe>
+        <div class="scan-note">公開掃描檔路徑：<code>${escHtml(scan.path)}</code>（若瀏覽器無法內嵌 PDF，請點擊右上「新分頁開啟 ↗」）。</div>
+      </div>
+    `;
+  } else {
+    const pad = String(p).padStart(3, "0");
+    const ext = scan.ext || (scan.dir && scan.dir.includes("pages_web") ? "jpg" : "png");
+    const imgUrl = `${scan.dir}/p${pad}.${ext}`;
+    return `
+      <div class="scan-viewer">
+        <div class="scan-bar">
+          <span>手稿圖片掃描件 · p${pad}.${ext}（${p} / ${maxP}）</span>
+          <div style="display:flex;gap:5px;">
+            <button onclick="stepScan('${ctxId}', ${p - 1})">◀ 上頁</button>
+            <button onclick="stepScan('${ctxId}', ${p + 1})">下頁 ▶</button>
+            <button type="button" onclick="var img=this.closest('.scan-viewer').querySelector('.scan-img');if(img){var z=img.dataset.zoom==='1';img.dataset.zoom=z?'0':'1';img.style.maxHeight=z?'460px':'none';img.style.width=z?'100%':'160%';this.textContent=z?'🔍 放大':'🔍 還原';}">🔍 放大</button><a href="${escHtml(imgUrl)}" target="_blank" rel="noopener noreferrer">原圖 ↗</a>
+          </div>
+        </div>
+        <div id="${loadId}" class="load-msg">正在載入手稿掃描圖第 ${p} 頁…</div>
+        <div id="${errId}" class="err-msg" style="display:none;">無法載入圖片 <code>${escHtml(imgUrl)}</code>，請點擊右上「原圖 ↗」或確認掃描檔案存在。</div>
+        <img class="scan-img" src="${escHtml(imgUrl)}" alt="1992 東涌田野手稿掃描件第 ${p} 頁（${escHtml(imgUrl)}）" onload="var el=document.getElementById('${loadId}');if(el)el.style.display='none';" onerror="var l=document.getElementById('${loadId}');if(l)l.style.display='none';var e=document.getElementById('${errId}');if(e)e.style.display='block';" />
+        <div class="scan-note">公開掃描圖路徑：<code>${escHtml(imgUrl)}</code></div>
+      </div>
+    `;
+  }
+}
+
+let activeScanCtx = {};
+function toggleIntervieweeScan(iid, checked) {
+  const box = document.getElementById("ivScanBox");
+  if (!checked) { box.style.display = "none"; return; }
+  const ip = I_PROFILES[iid];
+  const scan = ip && ip.scan;
+  activeScanCtx["iv_" + iid] = { scan, boxId: "ivScanBox" };
+  box.style.display = "block";
+  box.innerHTML = buildScanViewerHtml(scan, (ip && ip.first_page) || 1, "iv_" + iid);
+}
+function stepScan(ctxId, newPage) {
+  const ctx = activeScanCtx[ctxId];
+  if (!ctx) return;
+  const el = document.getElementById(ctx.boxId);
+  if (el) el.innerHTML = buildScanViewerHtml(ctx.scan, newPage, ctxId);
+}
+
+// Village Action Modals: All Transcripts, Village Scans, Compare Villages
+function openVillageAllTranscripts(vid) {
+  const vp = V_PROFILES[vid];
+  const ivs = Object.values(I_PROFILES).filter(x => x.village_id === vid);
+  document.getElementById("extraModalTitle").textContent = `📄 ${vp.village_name_zh} 全部訪談原文（共 ${ivs.length} 篇 · ${vp.doc_id}）`;
+  document.getElementById("extraModalBody").innerHTML = ivs.map(ip => {
+    const st = STORIES[ip.id];
+    return `
+      <div style="margin-bottom:16px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+        <div style="background:#f8fafc;padding:8px 12px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+          <strong>${escHtml(ip.name)}（${escHtml(ip.id)}）</strong>
+          <span style="font-size:11.5px;color:#57534e;">${escHtml(ip.interview_date)} · ${escHtml(ip.page_span)}</span>
+        </div>
+        <div style="padding:12px;font-size:12.8px;line-height:1.75;white-space:pre-wrap;background:#fff;">${escHtml(st ? st.text : "")}</div>
+      </div>
+    `;
+  }).join("");
+  openModal("extraModal");
+}
+
+function openVillageScans(vid) {
+  const vp = V_PROFILES[vid];
+  const iv = Object.values(I_PROFILES).find(x => x.village_id === vid);
+  const scan = iv && iv.scan;
+  document.getElementById("extraModalTitle").textContent = `🗂 ${vp.village_name_zh} 原始手稿掃描件（${vp.doc_id}）`;
+  activeScanCtx["v_" + vid] = { scan, boxId: "extraModalBody" };
+  document.getElementById("extraModalBody").innerHTML = buildScanViewerHtml(scan, 1, "v_" + vid);
+  openModal("extraModal");
+}
+
+let cmpSelected = ["SLP", "HLP"];
+function openCompareModal(vid) {
+  const other = Object.keys(V_PROFILES).find(k => k !== vid) || "HLP";
+  cmpSelected = [vid, other];
+  document.getElementById("extraModalTitle").textContent = "⚖️ 東涌七村跨村落比較";
+  renderCompareBody();
+  openModal("extraModal");
+}
+function toggleCmpVillage(vid) {
+  if (cmpSelected.includes(vid)) {
+    if (cmpSelected.length > 1) cmpSelected = cmpSelected.filter(x => x !== vid);
+  } else {
+    if (cmpSelected.length >= 3) cmpSelected.shift();
+    cmpSelected.push(vid);
+  }
+  renderCompareBody();
+}
+function renderCompareBody() {
+  const picker = Object.keys(V_PROFILES).map(vid => {
+    const active = cmpSelected.includes(vid);
+    return `<button class="fp-chip ${active ? "active" : ""}" onclick="toggleCmpVillage('${vid}')">${escHtml(V_PROFILES[vid].village_name_zh)}</button>`;
+  }).join("");
+
+  const cols = cmpSelected.map(vid => {
+    const vp = V_PROFILES[vid];
+    const ivs = Object.values(I_PROFILES).filter(x => x.village_id === vid);
+    const migCnt = MIG_FLOWS.filter(f => f.village_id === vid).length;
+    const bars = (vp.theme_bars || []).map((b, i) => `
+      <div class="bar-item">
+        <div class="bar-meta"><span>${escHtml(b.label)}</span><strong>${b.pct}%</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${THEME_BAR_COLORS[i % THEME_BAR_COLORS.length]};"></div></div>
+      </div>
+    `).join("");
+    const topKws = (CLEAN_NETS[vid] ? CLEAN_NETS[vid].nodes.slice(0, 8).map(n => n.label) : []);
+    return `
+      <div class="cmp-col">
+        <div style="font-size:15px;font-weight:800;margin-bottom:4px;">${escHtml(vp.village_name_zh)} <span style="font-size:11px;color:#57534e;">${escHtml(vp.doc_id)}</span></div>
+        <div style="font-size:11.5px;color:#57534e;margin-bottom:8px;">受訪者 ${ivs.length} 人 · 遷居流動路徑 ${migCnt} 條</div>
+        <div style="font-size:12px;line-height:1.55;color:#334155;margin-bottom:10px;">${escHtml(vp.intro)}</div>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:5px;">主題比例</div>
+        ${bars}
+        <div style="font-size:11.5px;font-weight:700;margin:10px 0 5px;">高頻詞</div>
+        <div class="kw-wrap">${topKws.map(k => `<span class="pill">${escHtml(k)}</span>`).join("")}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("extraModalBody").innerHTML = `
+    <div style="font-size:12px;color:#57534e;margin-bottom:8px;">點選 2–3 條村落進行並排比較：</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">${picker}</div>
+    <div class="cmp-grid">${cols}</div>
+  `;
+}
+
+// ==================== 8. CLEAN CO-OCCURRENCE NETWORK (HOVER + MODAL) ====================
+let activeCleanNetVid = "SLP";
+let activeCleanNetTerm = null;
+
+function buildCleanNetSvg(vid, width, height, selectedTerm) {
+  const net = CLEAN_NETS[vid];
+  if (!net) return `<div style="padding:16px;font-size:12px;color:#57534e;">暫無此村網絡資料。</div>`;
+  const themeColors = { "宗教與儀式": "#8C3B2B", "宗族與親屬": "#1F5F5B", "生計與遷徙": "#B45309", "房屋與村務": "#3B5998" };
+  const clusterColors = {};
+  (net.clusters || []).forEach(c => { clusterColors[c.id] = c.color; });
+  const nodeMap = {};
+  (net.nodes || []).forEach(n => { nodeMap[n.id] = n; });
+
+  const neighborSet = new Set();
+  if (selectedTerm) {
+    neighborSet.add(selectedTerm);
+    (net.links || net.edges || []).forEach(e => {
+      if (e.source === selectedTerm) neighborSet.add(e.target);
+      if (e.target === selectedTerm) neighborSet.add(e.source);
+    });
+  }
+
+  const maxF = Math.max(...net.nodes.map(n => n.freq || 1), 1);
+  const maxW = Math.max(...(net.links || net.edges || []).map(e => e.weight || 1), 1);
+
+  const edgesSvg = (net.links || net.edges || []).map(e => {
+    const a = nodeMap[e.source], b = nodeMap[e.target];
+    if (!a || !b) return "";
+    const isHit = selectedTerm && (e.source === selectedTerm || e.target === selectedTerm);
+    const dim = selectedTerm && !isHit;
+    const sw = (isHit ? 2.2 + (e.weight / maxW) * 2.8 : 0.9 + (e.weight / maxW) * 2.4).toFixed(2);
+    const op = dim ? "0.10" : (isHit ? "0.88" : (0.24 + (e.weight / maxW) * 0.48).toFixed(2));
+    const strokeCol = isHit ? "#8C3B2B" : "#8C7E6A";
+    const mx = ((a.x + b.x) / 2).toFixed(1), my = ((a.y + b.y) / 2 - 14).toFixed(1);
+    return `<path class="cn-edge" data-source="${escHtml(e.source)}" data-target="${escHtml(e.target)}" data-base-op="${op}" d="M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}" fill="none" stroke="${strokeCol}" stroke-width="${sw}" stroke-opacity="${op}" />`;
+  }).join("");
+
+  const nodesSvg = (net.nodes || []).map(n => {
+    const r = (7.5 + (n.freq / maxF) * 11).toFixed(1);
+    const col = themeColors[n.theme] || clusterColors[n.cluster] || "#1F5F5B";
+    const isSel = selectedTerm === n.id;
+    const dim = selectedTerm && !neighborSet.has(n.id);
+    const safeId = escHtml(n.id).replace(/'/g, "\'");
+    return `
+      <g class="cn-node" data-id="${escHtml(n.id)}" data-x="${n.x}" data-y="${n.y}" data-r="${r}" tabindex="0" role="button" aria-label="檢視詞彙 ${safeId}" style="opacity:${dim ? 0.2 : 1};cursor:grab;transition:opacity 0.18s ease;" onclick="if(!window._cnWasDragged)selectCleanNetTerm('${escHtml(vid)}', '${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCleanNetTerm('${escHtml(vid)}', '${safeId}');}">
+        <circle cx="${n.x}" cy="${n.y}" r="${isSel ? (Number(r) + 2.5).toFixed(1) : r}" fill="${col}" fill-opacity="0.90" stroke="${isSel ? "#23201D" : "#fff"}" stroke-width="${isSel ? 2.8 : 1.8}">
+          <title>${escHtml(n.label)}（${escHtml(n.theme || "核心詞")} · 出現 ${n.freq} 次）— 可拖曳調整位置，點擊檢視原文</title>
+        </circle>
+        <text x="${n.x}" y="${(n.y + Number(r) + 12.5).toFixed(1)}" text-anchor="middle" font-size="${isSel ? 12 : 10.8}" font-weight="${isSel ? 800 : 700}" fill="${isSel ? "#8C3B2B" : "#23201D"}" style="pointer-events:none;">${escHtml(n.label)}</text>
+      </g>`;
+  }).join("");
+
+  const legendItems = [
+    ["宗教與儀式", "#8C3B2B"], ["宗族與親屬", "#1F5F5B"], ["生計與遷徙", "#B45309"], ["房屋與村務", "#3B5998"]
+  ].map(([t, c]) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#57534e;"><i style="width:9px;height:9px;border-radius:50%;background:${c};display:inline-block;"></i>${t}</span>`).join("");
+
+  return `
+    <div class="cn-stage" style="position:relative;border:1px solid #DDD6C9;border-radius:10px;background:#FAF7F2;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 10px;background:#F3EFE6;border-bottom:1px solid #DDD6C9;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">${legendItems}</div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <span style="font-size:10.5px;color:#57534e;margin-right:4px;">可拖曳節點・滾輪縮放</span>
+          <button type="button" class="fp-chip" style="padding:2px 8px;font-size:11px;" onclick="zoomCleanNet(1.18)">＋</button>
+          <button type="button" class="fp-chip" style="padding:2px 8px;font-size:11px;" onclick="zoomCleanNet(0.85)">－</button>
+          <button type="button" class="fp-chip" style="padding:2px 8px;font-size:11px;" onclick="resetCleanNetZoom()">重置</button>
+        </div>
+      </div>
+      <svg id="cnInteractiveSvg" viewBox="0 0 680 420" width="100%" height="${height || 360}" style="display:block;touch-action:none;user-select:none;">
+        <g id="cnViewport">${edgesSvg}${nodesSvg}</g>
+      </svg>
+    </div>
+  `;
+}
+
+
+function renderHoverNetBody(vid) {
+  const net = CLEAN_NETS[vid];
+  if (!net) return;
+  const svgPath = `./assets/vosviewer/${vid}_network.svg`;
+  const toggleBar = `
+    <div style="display:flex;gap:4px;margin-bottom:6px;">
+      <button class="fp-chip ${hoverNetMode === "vos" ? "active" : ""}" style="font-size:10.5px;padding:2px 7px;" onclick="hoverNetMode='vos';renderHoverNetBody('${vid}')">🕸 VOSviewer 清洗圖</button>
+      <button class="fp-chip ${hoverNetMode === "clean" ? "active" : ""}" style="font-size:10.5px;padding:2px 7px;" onclick="hoverNetMode='clean';renderHoverNetBody('${vid}')">🧬 淨化互動版</button>
+    </div>
+  `;
+  if (hoverNetMode === "vos") {
+    document.getElementById("nhTitle").textContent = `${net.village_name} · VOSviewer 詞語共現網絡`;
+    document.getElementById("nhSub").textContent = `VOSviewer 清洗版網絡圖（點擊放大可切換互動版與 Voyant）`;
+    document.getElementById("nhSvgWrap").innerHTML = toggleBar +
+      `<div style="background:#fff;border:1px solid #DDD6C9;border-radius:8px;padding:4px;cursor:pointer;" onclick="hoverCard.classList.remove('show');activeCnTab='vos';openCleanNetModal('${vid}', null)">` +
+      `<img src="${svgPath}" alt="${escHtml(net.village_name)} VOSviewer 網絡圖" style="width:100%;max-height:220px;object-fit:contain;display:block;" /></div>`;
+    document.getElementById("nhLegend").innerHTML = `<span style="color:#5C564F;">點擊圖片可放大檢閱或切換 Voyant 詞雲</span>`;
+  } else {
+    const links = net.links || net.edges || [];
+    document.getElementById("nhTitle").textContent = `${net.village_name} · 淨化詞彙共現網絡`;
+    document.getElementById("nhSub").textContent = `${net.nodes.length} 核心詞 · ${links.length} 條連線（點擊詞彙可查原文）`;
+    document.getElementById("nhSvgWrap").innerHTML = toggleBar + buildCleanNetSvg(vid, 326, 210, null);
+    document.getElementById("nhLegend").innerHTML = (net.clusters || []).map(c =>
+      `<span><span class="dot" style="background:${c.color};width:8px;height:8px;margin-right:3px;"></span>${escHtml(c.name)}</span>`
+    ).join("");
+  }
+}
+
+function showNetHover(vid, ev) {
+  if (hideNetTimer) clearTimeout(hideNetTimer);
+  const net = CLEAN_NETS[vid];
+  if (!net) return;
+  lastHoverVid = vid;
+  renderHoverNetBody(vid);
+  document.getElementById("nhExpandBtn").onclick = () => {
+    hoverCard.classList.remove("show");
+    activeCnTab = (hoverNetMode === "vos") ? "vos" : "clean";
+    openCleanNetModal(vid, null);
+  };
+
+  const x = Math.min(window.innerWidth - 370, Math.max(16, (ev && ev.clientX ? ev.clientX + 18 : 350)));
+  const y = Math.min(window.innerHeight - 330, Math.max(64, (ev && ev.clientY ? ev.clientY - 40 : 120)));
+  hoverCard.style.left = x + "px";
+  hoverCard.style.top = y + "px";
+  hoverCard.classList.add("show");
+}
+function scheduleHideNetHover() {
+  hideNetTimer = setTimeout(() => hoverCard.classList.remove("show"), 260);
+}
+
+function selectCleanNetTerm(vid, termId) {
+  hoverCard.classList.remove("show");
+  if (activeCleanNetVid === vid && activeCleanNetTerm === termId && document.getElementById("cleanNetModal").classList.contains("open")) {
+    activeCleanNetTerm = null;
+  } else {
+    activeCleanNetVid = vid;
+    activeCleanNetTerm = termId;
+  }
+  openCleanNetModal(vid, activeCleanNetTerm);
+}
+
+let activeCnTab = "clean";
+let activeVoyantMode = "cirrus";
+
+function switchCnTab(tab) {
+  activeCnTab = tab;
+  openCleanNetModal(activeCleanNetVid, activeCleanNetTerm);
+}
+function switchVoyantMode(mode) {
+  activeVoyantMode = mode;
+  openCleanNetModal(activeCleanNetVid, activeCleanNetTerm);
+}
+
+function openCleanNetModal(vid, selectedTerm) {
+  const activeVid = vid && CLEAN_NETS[vid] ? vid : "SLP";
+  activeCleanNetVid = activeVid;
+  activeCleanNetTerm = (selectedTerm !== undefined) ? selectedTerm : null;
+
+  const bar = document.getElementById("cnVillageBar");
+  bar.innerHTML = Object.keys(CLEAN_NETS).map(k =>
+    `<button class="fp-chip ${k === activeVid ? "active" : ""}" onclick="openCleanNetModal('${k}', null)">${escHtml(CLEAN_NETS[k].village_name)}</button>`
+  ).join("");
+
+  const net = CLEAN_NETS[activeVid];
+  const voyantBase = VOYANT_URLS[activeVid] || "";
+  const voyantIframeUrl = voyantBase
+    ? (activeVoyantMode === "cirrus" ? voyantBase + "&view=Cirrus" : voyantBase)
+    : "";
+
+  const tabsHtml = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #DDD6C9;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="fp-chip ${activeCnTab === "clean" ? "active" : ""}" onclick="switchCnTab('clean')">🧬 淨化共現網絡（可點擊互動）</button>
+        <button class="fp-chip ${activeCnTab === "voyant" ? "active" : ""}" onclick="switchCnTab('voyant')">☁️ Voyant Tools 互動檢視</button>
+        <button class="fp-chip ${activeCnTab === "vos" ? "active" : ""}" onclick="switchCnTab('vos')">🕸 VOSviewer 清洗版網絡圖</button>
+      </div>
+      ${voyantBase ? `<a href="${escHtml(voyantBase)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--accent);font-weight:700;">新分頁開啟 Voyant Tools ↗</a>` : ""}
+    </div>
+  `;
+
+  let tabBody = "";
+  if (activeCnTab === "voyant") {
+    tabBody = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;">
+          <button class="fp-chip ${activeVoyantMode === "cirrus" ? "active" : ""}" onclick="switchVoyantMode('cirrus')">☁️ Cirrus 詞雲視圖</button>
+          <button class="fp-chip ${activeVoyantMode === "full" ? "active" : ""}" onclick="switchVoyantMode('full')">📊 完整 Voyant 工作台（含 KWIC 與趨勢）</button>
+        </div>
+        <span style="font-size:11.5px;color:#5C564F;">來源：Voyant Tools 線上語料庫（${escHtml(net.village_name)}）</span>
+      </div>
+      ${voyantIframeUrl ? `
+        <div style="border:1px solid #DDD6C9;border-radius:10px;overflow:hidden;background:#fff;">
+          <div id="voyLoadMsg" class="load-msg">正在連線載入 Voyant Tools（${escHtml(net.village_name)}），請稍候…</div><iframe src="${escHtml(voyantIframeUrl)}" style="width:100%;height:500px;border:none;display:block;" title="Voyant Tools ${escHtml(net.village_name)}" onload="var el=document.getElementById('voyLoadMsg');if(el)el.style.display='none';"></iframe>
+        </div>
+        <div style="margin-top:8px;font-size:11.5px;color:#5C564F;">
+          提示：若瀏覽器或網絡阻擋外部嵌入，可直接點擊右上角「新分頁開啟 Voyant Tools ↗」。
+        </div>
+      ` : `<div style="padding:16px;color:#5C564F;">此村暫無 Voyant 連結。</div>`}
+    `;
+  } else if (activeCnTab === "vos") {
+    const svgPath = `./assets/vosviewer/${activeVid}_network.svg`;
+    tabBody = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-size:12px;color:#5C564F;"><strong>VOSviewer 清洗版網絡圖（${escHtml(net.village_name)}）</strong> · 檔案：<code>${svgPath}</code></span>
+        <a href="${svgPath}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--teal);font-weight:700;">新分頁檢視原尺寸 SVG ↗</a>
+      </div>
+      <div style="border:1px solid #DDD6C9;border-radius:10px;background:#fff;padding:10px;text-align:center;">
+        <img src="${svgPath}" alt="${escHtml(net.village_name)} VOSviewer 詞語共現網絡圖" style="max-width:100%;max-height:500px;height:auto;display:block;margin:0 auto;" onerror="this.outerHTML='<div class=err-msg>無法載入 VOSviewer 網絡圖（' + this.src + '），請切換至淨化共現網絡分頁。</div>'" />
+      </div>
+      <div style="margin-top:8px;font-size:11.5px;color:#57534e;background:#F5F1E8;border-left:3px solid #1F5F5B;border-radius:0 6px 6px 0;padding:6px 10px;">已依最終核對文稿重新清洗（剔除訪談員署名、單字虛詞與莫家村 7.3.92 重複段），與「互動共現網絡」口徑完全一致。</div>
+    `;
+  } else {
+    let detailHtml = `<div style="margin-top:10px;padding:9px 12px;background:#FAF8F4;border:1px dashed #B8AE9E;border-radius:8px;font-size:12px;color:#5C564F;">💡 點擊上方網絡圖中的任一詞彙節點，即可高亮其共現連線並檢視該村原文出現段落。</div>`;
+    if (activeCleanNetTerm) {
+      const node = (net.nodes || []).find(n => n.id === activeCleanNetTerm);
+      const conns = (net.links || net.edges || [])
+        .filter(e => e.source === activeCleanNetTerm || e.target === activeCleanNetTerm)
+        .map(e => ({ term: e.source === activeCleanNetTerm ? e.target : e.source, weight: e.weight }))
+        .sort((a, b) => b.weight - a.weight);
+
+      const hits = [];
+      const docId = (V_PROFILES[activeVid] && V_PROFILES[activeVid].doc_id) || activeVid;
+      Object.values(I_PROFILES).filter(ip => ip.village_id === activeVid).forEach(ip => {
+        const st = STORIES[ip.id];
+        if (!st || !st.text) return;
+        let curPage = ip.first_page || 1;
+        st.text.split("\n").forEach(ln => {
+          const pm = ln.match(/【p\.(\d+)/);
+          if (pm) curPage = parseInt(pm[1], 10);
+          if (ln.includes(activeCleanNetTerm) && hits.length < 6) {
+            hits.push({ id: ip.id, name: ip.name, docId, page: curPage, line: ln.trim() });
+          }
+        });
+      });
+
+      const wfBtn = WORD_FLOWS[activeCleanNetTerm]
+        ? `<button class="dr-btn teal" style="padding:4px 9px;font-size:11.5px;" onclick="closeModal('cleanNetModal');jumpWordFlow('${escHtml(activeCleanNetTerm)}')">🌊 於詞語流動圖查看</button>`
+        : "";
+
+      detailHtml = `
+        <div style="margin-top:10px;padding:11px 13px;background:#FBF7EC;border:1px solid #DDD6C9;border-left:4px solid #8C3B2B;border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:13.5px;color:#23201D;">已選詞彙：「${escHtml(activeCleanNetTerm)}」${node ? `（本村出現 ${node.freq} 次）` : ""}</strong>
+            <div style="display:flex;gap:6px;">
+              ${wfBtn}
+              <button class="dr-btn" style="padding:4px 9px;font-size:11.5px;" onclick="openCleanNetModal('${activeVid}', null)">清除選取</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#5C564F;margin-bottom:6px;"><strong>共現連線詞（${conns.length} 個）：</strong></div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+            ${conns.map(c => `<button class="fp-chip" onclick="selectCleanNetTerm('${activeVid}','${escHtml(c.term)}')">${escHtml(c.term)} (${c.weight})</button>`).join("") || '<span style="font-size:11.5px;color:#57534e;">無直接共現連線</span>'}
+          </div>
+          ${hits.length ? `
+            <div style="font-size:12px;color:#5C564F;margin-bottom:4px;"><strong>本村原文出現片段（點擊受訪者可開啟完整訪談）：</strong></div>
+            ${hits.map(h => `
+            <div style="font-size:12px;background:#fff;border:1px solid #E7E2D8;border-radius:6px;padding:7px 9px;margin-bottom:5px;line-height:1.55;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:3px;">
+                <span><strong style="color:#23201D;">${escHtml(h.name)}</strong> <span style="font-size:11px;color:#5C564F;background:#EFEAE0;padding:1px 6px;border-radius:4px;">${escHtml(h.docId)} · p.${String(h.page).padStart(2,"0")}</span></span>
+                <span style="display:flex;gap:5px;">
+                  <button class="dr-btn" style="padding:2px 7px;font-size:11px;" onclick="closeModal('cleanNetModal');openIntervieweeDrawer('${escHtml(h.id)}')">📖 看原文</button>
+                  <button class="dr-btn teal" style="padding:2px 7px;font-size:11px;" onclick="closeModal('cleanNetModal');openIntervieweeScanAtPage('${escHtml(h.id)}', ${h.page})">🗂 掃描 p.${h.page}</button>
+                </span>
+              </div>
+              <div>${escHtml(h.line)}</div>
+            </div>
+          `).join("")}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    tabBody = `
+      <div style="display:flex;gap:10px;font-size:12px;margin-bottom:8px;flex-wrap:wrap;">
+        ${(net.clusters || []).map(c => `<span><span class="dot" style="background:${c.color};margin-right:4px;"></span>${escHtml(c.name)}</span>`).join("")}
+      </div>
+      ${buildCleanNetSvg(activeVid, 880, 500, activeCleanNetTerm)}
+      ${detailHtml}
+      <div style="margin-top:12px;background:#FAF8F4;border:1px solid #DDD6C9;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;">
+        <div style="font-weight:700;margin-bottom:4px;color:#23201D;">中文 Text Mining 淨化審核紀錄</div>
+        <ul style="padding-left:18px;color:#5C564F;">
+          ${(net.audit_issues || []).map(x => `<li>${escHtml(x)}</li>`).join("")}
+        </ul>
+        <div style="margin-top:6px;color:#5C564F;"><strong>已剔除詞彙示例：</strong>${escHtml((net.removed_terms || []).join("、"))}</div>
+      </div>
+    `;
+  }
+
+  const a11yRows = (net.nodes || []).slice(0, 15).map(n =>
+    `<tr><td>${escHtml(n.id)}</td><td>${escHtml(n.theme || "核心詞")}</td><td>${n.weight || n.freq || "—"}</td><td><button type="button" class="note-op-btn" style="color:#8C3B2B;font-weight:700;" onclick="selectCleanNetTerm('${escHtml(activeVid)}','${escHtml(n.id)}')">檢視原文</button></td></tr>`
+  ).join("");
+  const a11yGuideHtml = `
+    <div class="caveat-note">💡 <strong>圖表讀法：</strong>圓點越大代表詞頻越高，連線越粗代表常在同一訪談段落共現；點擊詞彙或以鍵盤 Enter 即可回溯原文段落與掃描頁碼。</div>
+    <details class="a11y-details">
+      <summary>📋 無障礙文字版：${escHtml(net.village_name)}淨化高頻詞表（前 ${Math.min(15, (net.nodes||[]).length)} 詞）</summary>
+      <table class="a11y-table"><thead><tr><th>關鍵詞</th><th>主題</th><th>頻次／權重</th><th>操作</th></tr></thead><tbody>${a11yRows}</tbody></table>
+    </details>`;
+  document.getElementById("cnMainWrap").innerHTML = tabsHtml + tabBody + a11yGuideHtml;
+  openModal("cleanNetModal");
+}
+
+// ==================== 9. MIGRATION FLOW ARCS (BUG FIXED!) ====================
+let migActive = false;
+let migTypeFilter = "ALL";
+
+function initMigrationControls() {
+  const sel = document.getElementById("migVillageSel");
+  Object.keys(V_PROFILES).forEach(vid => {
+    const cnt = MIG_FLOWS.filter(f => f.village_id === vid).length;
+    const opt = document.createElement("option");
+    opt.value = vid;
+    opt.textContent = `${V_PROFILES[vid].village_name_zh}（${cnt} 條路徑）`;
+    sel.appendChild(opt);
+  });
+  document.querySelectorAll("#migTypePills .fp-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#migTypePills .fp-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      migTypeFilter = btn.dataset.type;
+      renderMigrationFlows();
+    });
+  });
+}
+
+function makeCurvePoints(p1, p2, bend) {
+  const lat1 = p1[0], lng1 = p1[1], lat2 = p2[0], lng2 = p2[1];
+  const mx = (lat1 + lat2) / 2, my = (lng1 + lng2) / 2;
+  const dx = lat2 - lat1, dy = lng2 - lng1;
+  const cx = mx - dy * bend, cy = my + dx * bend;
+  const pts = [];
+  for (let t = 0; t <= 1.001; t += 0.05) {
+    const lat = (1 - t) * (1 - t) * lat1 + 2 * (1 - t) * t * cx + t * t * lat2;
+    const lng = (1 - t) * (1 - t) * lng1 + 2 * (1 - t) * t * cy + t * t * lng2;
+    pts.push([lat, lng]);
+  }
+  return pts;
+}
+
+function toggleMigration(force) {
+  migActive = typeof force === "boolean" ? force : !migActive;
+  document.getElementById("btnMigration").classList.toggle("active-teal", migActive);
+  document.getElementById("migPanel").classList.toggle("show", migActive);
+  if (migActive) {
+    if (wfActive) toggleWordFlow(false);
+    renderMigrationFlows();
+  } else {
+    migrationLayer.clearLayers();
+  }
+}
+
+function renderMigrationFlows() {
+  migrationLayer.clearLayers();
+  if (!migActive) return;
+  const vFilter = document.getElementById("migVillageSel").value;
+  const incReview = true;
+
+  const typeColors = { origin: "#7c3aed", residence: "#2563eb", work: "#ea580c" };
+  const typeLabels = { origin: "外家／原籍／嫁入", residence: "現居／搬遷去向", work: "工作／就學／生計" };
+
+  const filtered = MIG_FLOWS.filter(f => {
+    if (vFilter !== "ALL" && f.village_id !== vFilter) return false;
+    if (migTypeFilter !== "ALL" && f.flow_type !== migTypeFilter) return false;
+    if (!incReview && f.certainty === "needs_review") return false;
+    return true;
+  });
+
+  const bounds = [];
+  filtered.forEach((f, idx) => {
+    const vc = villageCoords[f.village_id];
+    if (!vc) return;
+    const start = f.direction === "in" ? [f.lat, f.lon] : vc;
+    const end = f.direction === "in" ? vc : [f.lat, f.lon];
+    const bend = (idx % 2 === 0 ? 0.18 : -0.18) + ((idx % 5) * 0.02);
+    const pts = makeCurvePoints(start, end, bend);
+    const col = typeColors[f.flow_type] || "#0f766e";
+    const isRev = f.certainty === "needs_review";
+
+    const line = L.polyline(pts, {
+      color: col,
+      weight: 2.6,
+      opacity: 0.85,
+      dashArray: null
+    }).addTo(migrationLayer);
+
+    const vZh = (V_PROFILES[f.village_id] && V_PROFILES[f.village_id].village_name_zh) || f.village_id;
+    const tip = `<strong>【${escHtml(vZh)}】${escHtml(f.interviewee_name)}</strong> → ${escHtml(f.place_name)}<br/>` +
+      `<span style="color:${col};font-weight:600;">${typeLabels[f.flow_type] || f.flow_type}</span><br/>` +
+      `${escHtml(f.summary)}`;
+    line.bindTooltip(tip, { sticky: true });
+    line.on("click", () => openIntervieweeDrawer(f.interviewee_id));
+
+    const dot = L.circleMarker([f.lat, f.lon], {
+      radius: 5, color: "#fff", weight: 1.5, fillColor: col, fillOpacity: 0.92
+    }).addTo(migrationLayer);
+    dot.bindTooltip(tip);
+    dot.on("click", () => openIntervieweeDrawer(f.interviewee_id));
+
+    bounds.push(start, end);
+  });
+
+  const revCount = filtered.filter(f => f.certainty === "needs_review").length;
+  document.getElementById("migStats").innerHTML =
+    `目前顯示 <strong>${filtered.length}</strong> 條已確認路徑。點擊弧線或端點可直接開啟受訪者資料卡。`;
+
+  if (bounds.length > 0 && vFilter !== "ALL") {
+    map.fitBounds(L.latLngBounds(bounds).pad(0.2), { maxZoom: 14 });
+  } else if (bounds.length > 0) {
+    map.setView([22.31, 114.04], 11);
+  }
+}
+
+// ==================== 10. WORD FLOW MAP (詞語流動圖) ====================
+let wfActive = false;
+let wfCat = "宗教與儀式";
+let wfKeyword = "侯王廟";
+
+function initWordFlowControls() {
+  document.querySelectorAll("#wfCatPills .fp-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#wfCatPills .fp-chip").forEach(b => b.classList.remove("active-purple"));
+      btn.classList.add("active-purple");
+      wfCat = btn.dataset.cat;
+      renderWordFlowKeywordGrid();
+    });
+  });
+  renderWordFlowKeywordGrid();
+}
+
+function renderWordFlowKeywordGrid() {
+  const grid = document.getElementById("wfKwGrid");
+  const kws = Object.values(WORD_FLOWS).filter(w => w.category === wfCat);
+  grid.innerHTML = kws.map(w =>
+    `<button class="wf-kw-btn ${w.keyword === wfKeyword ? "active" : ""}" onclick="selectWordFlow('${escHtml(w.keyword)}')">${escHtml(w.keyword)} <span style="opacity:0.75;font-size:10px;">(${w.total_count})</span></button>`
+  ).join("");
+}
+
+function toggleWordFlow(force) {
+  wfActive = typeof force === "boolean" ? force : !wfActive;
+  document.getElementById("btnWordFlow").classList.toggle("active-purple", wfActive);
+  document.getElementById("wfPanel").classList.toggle("show", wfActive);
+  if (wfActive) {
+    if (migActive) toggleMigration(false);
+    renderWordFlowLayer();
+  } else {
+    wordFlowLayer.clearLayers();
+  }
+}
+
+function selectWordFlow(kw) {
+  if (!WORD_FLOWS[kw]) return;
+  wfKeyword = kw;
+  wfCat = WORD_FLOWS[kw].category;
+  document.querySelectorAll("#wfCatPills .fp-chip").forEach(b => {
+    b.classList.toggle("active-purple", b.dataset.cat === wfCat);
+  });
+  renderWordFlowKeywordGrid();
+  renderWordFlowLayer();
+}
+
+function jumpWordFlow(kw) {
+  if (!WORD_FLOWS[kw]) return;
+  if (!wfActive) toggleWordFlow(true);
+  selectWordFlow(kw);
+}
+
+function renderWordFlowLayer() {
+  wordFlowLayer.clearLayers();
+  if (!wfActive) return;
+  const data = WORD_FLOWS[wfKeyword];
+  if (!data) return;
+
+  const col = data.color || "#6d28d9";
+  const presentVids = Object.keys(data.by_village).filter(v => data.by_village[v].count > 0 && villageCoords[v]);
+  const maxCount = Math.max(...presentVids.map(v => data.by_village[v].count), 1);
+
+  // Draw cross-village co-presence curved lines
+  for (let i = 0; i < presentVids.length; i++) {
+    for (let j = i + 1; j < presentVids.length; j++) {
+      const v1 = presentVids[i], v2 = presentVids[j];
+      const d1 = data.by_village[v1], d2 = data.by_village[v2];
+      const strength = Math.sqrt(d1.count * d2.count) / maxCount;
+      const pts = makeCurvePoints(villageCoords[v1], villageCoords[v2], ((i + j) % 2 === 0 ? 0.22 : -0.22));
+      const line = L.polyline(pts, {
+        color: col,
+        weight: 1.5 + strength * 5.5,
+        opacity: 0.28 + strength * 0.55
+      }).addTo(wordFlowLayer);
+      line.bindTooltip(
+        `<strong>「${escHtml(wfKeyword)}」跨村文本共現</strong><br/>` +
+        `${escHtml(V_PROFILES[v1].village_name_zh)}：${d1.count} 次（${d1.density}/千字）<br/>` +
+        `${escHtml(V_PROFILES[v2].village_name_zh)}：${d2.count} 次（${d2.density}/千字）`,
+        { sticky: true }
+      );
+    }
+  }
+
+  // Draw proportional village halos
+  presentVids.forEach(vid => {
+    const info = data.by_village[vid];
+    const r = 12 + (info.count / maxCount) * 24;
+    const halo = L.circleMarker(villageCoords[vid], {
+      radius: r, color: col, weight: 2, fillColor: col, fillOpacity: 0.28
+    }).addTo(wordFlowLayer);
+    halo.bindTooltip(
+      `<strong>${escHtml(V_PROFILES[vid].village_name_zh)} · 「${escHtml(wfKeyword)}」</strong><br/>` +
+      `出現次數：${info.count} 次（每千字 ${info.density}）<br/>` +
+      `同段共現詞：${escHtml((info.co_terms || []).join("、") || "無")}`
+    );
+    halo.on("click", () => showWordFlowVillageHits(vid, wfKeyword));
+  });
+
+  const sorted = presentVids.slice().sort((a, b) => data.by_village[b].count - data.by_village[a].count);
+  document.getElementById("wfSummary").innerHTML =
+    `<strong>「${escHtml(wfKeyword)}」</strong>共出現於 <strong>${presentVids.length} / 7</strong> 條村落（總計 ${data.total_count} 次）：` +
+    sorted.map(v => `<button class="note-op-btn" style="color:#8C3B2B;font-weight:700;margin-right:4px;" onclick="showWordFlowVillageHits('${v}','${escHtml(wfKeyword)}')">${escHtml(V_PROFILES[v].village_name_zh)}(${data.by_village[v].count})</button>`).join(" ") + `<div id="wfHitsBox" style="margin-top:8px;"></div>`;
+
+  map.setView([22.2745, 113.9332], 15);
+}
+
+// ==================== 11. KINSHIP NETWORK MODAL ====================
+let activeKinFilter = "ALL";
+function renderKinshipSvg() {
+  const wrap = document.getElementById("kinSvgWrap");
+  const nodeMap = {};
+  NETWORK_NODES.forEach(n => { nodeMap[n.id] = n; });
+  const CLUSTER_VID_MAP = { c1: "SLP", c2: "MJC", c3: "SHLP", c4: "HKW", c5: "HLP", c6: "SMJ", c7: "LJT", c8: "SLP" };
+
+  const visibleEdges = NETWORK_EDGES.filter(e => {
+    const a = nodeMap[e.from], b = nodeMap[e.to];
+    if (!a || !b) return false;
+    if (activeKinFilter === "ALL") return true;
+    if (activeKinFilter === "CROSS") return e.type === "cross" || a.v !== b.v;
+    return a.v === activeKinFilter || b.v === activeKinFilter;
+  });
+  const connIds = new Set();
+  visibleEdges.forEach(e => { connIds.add(e.from); connIds.add(e.to); });
+
+  const clustersSvg = (NETWORK_CLUSTERS || []).map(c => {
+    const vid = CLUSTER_VID_MAP[c.id] || "SLP";
+    const col = VILLAGE_NET_COLORS[vid] || "#8C3B2B";
+    const dim = activeKinFilter !== "ALL" && activeKinFilter !== "CROSS" && vid !== activeKinFilter;
+    return `
+      <g tabindex="0" role="button" aria-label="前往村落 ${escHtml(c.title || c.label || vid)}" style="opacity:${dim ? 0.22 : 1};cursor:pointer;" onclick="closeModal('kinModal');focusVillage('${vid}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeModal('kinModal');focusVillage('${vid}');}">
+        <rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12" fill="${col}" fill-opacity="0.06" stroke="${col}" stroke-width="1.5" stroke-dasharray="5,4" />
+        <text x="${c.x + 12}" y="${c.y + 20}" font-size="11.5" font-weight="800" fill="${col}">📍 ${escHtml(c.title || c.label || vid)}</text>
+      </g>
+    `;
+  }).join("");
+
+  const edgesSvg = visibleEdges.map(e => {
+    const a = nodeMap[e.from], b = nodeMap[e.to];
+    if (!a || !b) return "";
+    const isCross = e.type === "cross" || a.v !== b.v;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - (isCross ? 24 : 10);
+    return `
+      <path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="${isCross ? "#8C3B2B" : "#9E9589"}" stroke-width="${isCross ? 2.2 : 1.5}" stroke-dasharray="${isCross ? "5,4" : ""}" />
+      <text x="${mx}" y="${my}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${isCross ? "#8C3B2B" : "#5C564F"}">${escHtml(e.label || "")}</text>
+    `;
+  }).join("");
+
+  const nodesSvg = NETWORK_NODES.map(n => {
+    const nv = n.v || "EXT";
+    const dim = activeKinFilter !== "ALL" && !connIds.has(n.id) && nv !== activeKinFilter;
+    const col = VILLAGE_NET_COLORS[nv] || "#5C564F";
+    const sid = n.sid || n.id;
+    const hasStory = !!STORIES[sid];
+    const clickAct = hasStory
+      ? `closeModal('kinModal');openIntervieweeDrawer('${escHtml(sid)}')`
+      : (V_PROFILES[nv] ? `closeModal('kinModal');focusVillage('${escHtml(nv)}')` : "");
+    return `
+      <g ${clickAct ? `tabindex="0" role="button" aria-label="檢視人物 ${escHtml(n.label)}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAct}}"` : ""} style="cursor:${clickAct ? "pointer" : "default"};opacity:${dim ? 0.2 : 1};" ${clickAct ? `onclick="${clickAct}"` : ""}>
+        <rect x="${n.x - 58}" y="${n.y - 19}" width="116" height="38" rx="7" fill="#fff" stroke="${col}" stroke-width="${hasStory ? 2.2 : 1.3}" />
+        <text x="${n.x}" y="${n.y - 1}" text-anchor="middle" font-size="11" font-weight="700" fill="#23201D">${escHtml(n.label)}</text>
+        <text x="${n.x}" y="${n.y + 13}" text-anchor="middle" font-size="9.2" fill="${col}">${escHtml(n.sub || nv)}${hasStory ? " · 原文" : ""}</text>
+      </g>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `<svg viewBox="0 0 1120 630" width="940" height="530" style="display:block;width:100%;height:auto;">${clustersSvg}${edgesSvg}${nodesSvg}</svg>`;
+}
+
+document.querySelectorAll("#kinFilterBar .fp-chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#kinFilterBar .fp-chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeKinFilter = btn.dataset.k;
+    renderKinshipSvg();
+  });
+});
+
+// ==================== 12. CALIBRATION & ADD LANDMARK ====================
+let addMode = false;
+let tempPin = null;
+
+function toggleResearchMenu(ev, force) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("researchMenu");
+  if (!m) return;
+  const show = typeof force === "boolean" ? force : (m.style.display === "none");
+  m.style.display = show ? "block" : "none";
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("#researchMenu") && !e.target.closest("#btnResearchTools")) {
+    toggleResearchMenu(null, false);
+  }
+});
+
+function toggleCalibration() {
+  calibrationMode = !calibrationMode;
+  const mb = document.getElementById("menuCalibBtn");
+  if (mb) mb.textContent = calibrationMode ? "📍 關閉座標校準（拖曳標記中）" : "📍 開啟地圖座標校準";
+  const tb = document.getElementById("btnResearchTools");
+  if (tb) tb.classList.toggle("active", calibrationMode);
+  renderMapMarkers();
+}
+function toggleAddBox(force) {
+  addMode = typeof force === "boolean" ? force : !addMode;
+  
+  document.getElementById("addLmBox").classList.toggle("show", addMode);
+  if (!addMode && tempPin) { map.removeLayer(tempPin); tempPin = null; }
+}
+map.on("click", e => {
+  if (!addMode) return;
+  const lat = e.latlng.lat.toFixed(6), lon = e.latlng.lng.toFixed(6);
+  document.getElementById("newLmLat").value = lat;
+  document.getElementById("newLmLon").value = lon;
+  if (tempPin) map.removeLayer(tempPin);
+  tempPin = L.circleMarker([lat, lon], { radius: 8, color: "#b91c1c", fillColor: "#f97316", fillOpacity: 0.9 }).addTo(map);
+});
+function confirmAddLandmark() {
+  const nameZh = document.getElementById("newLmNameZh").value.trim();
+  const lat = parseFloat(document.getElementById("newLmLat").value);
+  const lon = parseFloat(document.getElementById("newLmLon").value);
+  if (!nameZh || isNaN(lat) || isNaN(lon)) { alert("請填寫中文名稱並於地圖點擊位置。"); return; }
+  EMBEDDED_LANDMARKS.features.push({
+    type: "Feature",
+    properties: {
+      landmark_id: "CUSTOM_" + Date.now(),
+      name_zh: nameZh,
+      name_en: document.getElementById("newLmNameEn").value.trim(),
+      category: document.getElementById("newLmCat").value,
+      interviewee_ids: [],
+      relationship_note: document.getElementById("newLmNote").value.trim()
+    },
+    geometry: { type: "Point", coordinates: [lon, lat] }
+  });
+  renderMapMarkers();
+  renderSidebar();
+  toggleAddBox(false);
+  
+}
+function copyAllCoords() {
+  const lines = ["【村莊座標】"];
+  EMBEDDED_VILLAGES.features.forEach(f => {
+    const p = f.properties, [lon, lat] = f.geometry.coordinates;
+    lines.push(`${p.village_name_zh} (${p.village_id}): ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+  });
+  lines.push("【地標座標】");
+  EMBEDDED_LANDMARKS.features.forEach(f => {
+    const p = f.properties, [lon, lat] = f.geometry.coordinates;
+    lines.push(`${p.name_zh} (${p.category}): ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+  });
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已複製最新座標清單到剪貼簿！"));
+}
+
+// ==================== 13. MODALS & BOOTSTRAP ====================
+let _lastModalTrigger = null;
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  _lastModalTrigger = document.activeElement;
+  el.classList.add("open");
+  const focusable = el.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  if (focusable) setTimeout(() => focusable.focus(), 20);
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+  if (_lastModalTrigger && typeof _lastModalTrigger.focus === "function") {
+    try { _lastModalTrigger.focus(); } catch (e) {}
+    _lastModalTrigger = null;
+  }
+}
+document.querySelectorAll(".modal-bg").forEach(m => {
+  m.addEventListener("click", e => { if (e.target === m) closeModal(m.id); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const openM = document.querySelector(".modal-bg.open");
+  if (!openM) return;
+  const nodes = Array.from(openM.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(n => n.offsetParent !== null);
+  if (!nodes.length) return;
+  const first = nodes[0], last = nodes[nodes.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+document.getElementById("btnKinship").addEventListener("click", () => { renderKinshipSvg(); openModal("kinModal"); });
+document.getElementById("btnCleanNet").addEventListener("click", () => openCleanNetModal("SLP"));
+document.getElementById("btnMigration").addEventListener("click", () => toggleMigration());
+document.getElementById("btnWordFlow").addEventListener("click", () => toggleWordFlow());
+
+
+
+
+renderMapMarkers();
+renderSidebar();
+initMigrationControls();
+initWordFlowControls();
+
+// === QA/UX: URL Hash Deep Linking & Browser Back Support + Resize Map Invalidate ===
+window.addEventListener("resize", () => { if (typeof map !== "undefined" && map) map.invalidateSize(); });
+let _suppressHashSync = false;
+const _origOpenVillageDrawer = openVillageDrawer;
+openVillageDrawer = function(vid) {
+  _origOpenVillageDrawer(vid);
+  if (!_suppressHashSync && vid) {
+    try { history.replaceState(null, "", "#village=" + encodeURIComponent(vid)); } catch (e) {}
+  }
+  const body = document.getElementById("drBody");
+  if (body && vid === "SMJ" && !body.querySelector(".smj-caveat")) {
+    const note = document.createElement("div");
+    note.className = "caveat-note smj-caveat";
+    note.innerHTML = "<strong>樣本量提示：</strong>石門甲 1992 年田野原稿僅收錄 3 位受訪者（約 966 字），樣本較小，跨村比較時不宜直接推論全村整體情況。";
+    body.prepend(note);
+  }
+};
+const _origOpenIvDrawer = openIntervieweeDrawer;
+openIntervieweeDrawer = function(iid, kw) {
+  _origOpenIvDrawer(iid, kw);
+  if (!_suppressHashSync && iid) {
+    try { history.replaceState(null, "", "#iv=" + encodeURIComponent(iid)); } catch (e) {}
+  }
+};
+const _origCloseDrawer = closeDrawer;
+closeDrawer = function() {
+  _origCloseDrawer();
+  if (!_suppressHashSync && location.hash) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+};
+function applyUrlHash() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (!h) return;
+  _suppressHashSync = true;
+  try {
+    if (h.startsWith("village=")) {
+      const vid = decodeURIComponent(h.slice(8));
+      if (typeof focusVillage === "function") focusVillage(vid);
+    } else if (h.startsWith("iv=")) {
+      const iid = decodeURIComponent(h.slice(3));
+      if (typeof openIntervieweeDrawer === "function") openIntervieweeDrawer(iid);
+    } else if (h.startsWith("landmark=")) {
+      const lid = decodeURIComponent(h.slice(9));
+      if (typeof openLandmarkDrawer === "function") openLandmarkDrawer(lid);
+    }
+  } finally { _suppressHashSync = false; }
+}
+window.addEventListener("hashchange", applyUrlHash);
+setTimeout(applyUrlHash, 400);
+
+const migPanelEl = document.getElementById("migPanel");
+if (migPanelEl && !migPanelEl.querySelector(".mig-caveat")) {
+  const mc = document.createElement("div");
+  mc.className = "caveat-note mig-caveat";
+  mc.textContent = "資料限制：遷居弧線依 1992 年受訪者口述提及之地點繪製，屬定性線索而非人口普查統計；海外國家點位為代表座標。";
+  migPanelEl.appendChild(mc);
+}
+
+
+// === Interactive Co-occurrence Network: Hover Highlight + Node Drag + Wheel Zoom & Pan ===
+window._cnZoom = { k: 1, tx: 0, ty: 0 };
+window._cnWasDragged = false;
+function applyCnTransform() {
+  const vp = document.getElementById("cnViewport");
+  if (vp) vp.setAttribute("transform", `translate(${window._cnZoom.tx.toFixed(1)},${window._cnZoom.ty.toFixed(1)}) scale(${window._cnZoom.k.toFixed(3)})`);
+}
+function zoomCleanNet(factor) {
+  const oldK = window._cnZoom.k;
+  const newK = Math.max(0.65, Math.min(2.6, oldK * factor));
+  window._cnZoom.tx = 340 - (340 - window._cnZoom.tx) * (newK / oldK);
+  window._cnZoom.ty = 210 - (210 - window._cnZoom.ty) * (newK / oldK);
+  window._cnZoom.k = newK;
+  applyCnTransform();
+}
+function resetCleanNetZoom() {
+  window._cnZoom = { k: 1, tx: 0, ty: 0 };
+  applyCnTransform();
+}
+function bindInteractiveNetSvg() {
+  const svg = document.getElementById("cnInteractiveSvg");
+  if (!svg || svg.dataset.bound) return;
+  svg.dataset.bound = "1";
+  const nodes = Array.from(svg.querySelectorAll(".cn-node"));
+  const edges = Array.from(svg.querySelectorAll(".cn-edge"));
+  let dragNode = null, startPt = null, origXY = null, panning = false, panStart = null;
+
+  function svgPoint(ev) {
+    const rect = svg.getBoundingClientRect();
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {
+      x: ((cx - rect.left) / rect.width) * 680,
+      y: ((cy - rect.top) / rect.height) * 420
+    };
+  }
+
+  nodes.forEach(g => {
+    const nid = g.dataset.id;
+    g.addEventListener("mouseenter", () => {
+      if (dragNode) return;
+      const nb = new Set([nid]);
+      edges.forEach(e => {
+        const hit = e.dataset.source === nid || e.dataset.target === nid;
+        if (hit) {
+          nb.add(e.dataset.source); nb.add(e.dataset.target);
+          e.setAttribute("stroke", "#8C3B2B");
+          e.setAttribute("stroke-opacity", "0.92");
+        } else {
+          e.setAttribute("stroke-opacity", "0.08");
+        }
+      });
+      nodes.forEach(n => { n.style.opacity = nb.has(n.dataset.id) ? "1" : "0.22"; });
+    });
+    g.addEventListener("mouseleave", () => {
+      if (dragNode) return;
+      edges.forEach(e => {
+        e.setAttribute("stroke", "#8C7E6A");
+        e.setAttribute("stroke-opacity", e.dataset.baseOp || "0.4");
+      });
+      nodes.forEach(n => { n.style.opacity = "1"; });
+    });
+    g.addEventListener("pointerdown", ev => {
+      ev.stopPropagation();
+      dragNode = g;
+      window._cnWasDragged = false;
+      startPt = svgPoint(ev);
+      origXY = { x: parseFloat(g.dataset.x), y: parseFloat(g.dataset.y) };
+      g.style.cursor = "grabbing";
+    });
+  });
+
+  svg.addEventListener("pointerdown", ev => {
+    if (dragNode) return;
+    panning = true;
+    panStart = svgPoint(ev);
+  });
+
+  window.addEventListener("pointermove", ev => {
+    if (dragNode) {
+      const pt = svgPoint(ev);
+      const dx = (pt.x - startPt.x) / window._cnZoom.k;
+      const dy = (pt.y - startPt.y) / window._cnZoom.k;
+      if (Math.hypot(dx, dy) > 3) window._cnWasDragged = true;
+      const nx = Math.max(35, Math.min(645, origXY.x + dx));
+      const ny = Math.max(25, Math.min(395, origXY.y + dy));
+      dragNode.dataset.x = nx.toFixed(1);
+      dragNode.dataset.y = ny.toFixed(1);
+      const r = parseFloat(dragNode.dataset.r || "10");
+      const c = dragNode.querySelector("circle"), t = dragNode.querySelector("text");
+      if (c) { c.setAttribute("cx", nx.toFixed(1)); c.setAttribute("cy", ny.toFixed(1)); }
+      if (t) { t.setAttribute("x", nx.toFixed(1)); t.setAttribute("y", (ny + r + 12.5).toFixed(1)); }
+      const movedId = dragNode.dataset.id;
+      const posById = {};
+      nodes.forEach(n => { posById[n.dataset.id] = { x: parseFloat(n.dataset.x), y: parseFloat(n.dataset.y) }; });
+      edges.forEach(e => {
+        if (e.dataset.source === movedId || e.dataset.target === movedId) {
+          const a = posById[e.dataset.source], b = posById[e.dataset.target];
+          if (a && b) {
+            const mx = ((a.x + b.x) / 2).toFixed(1), my = ((a.y + b.y) / 2 - 14).toFixed(1);
+            e.setAttribute("d", `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`);
+          }
+        }
+      });
+    } else if (panning && panStart) {
+      const pt = svgPoint(ev);
+      window._cnZoom.tx += (pt.x - panStart.x);
+      window._cnZoom.ty += (pt.y - panStart.y);
+      panStart = pt;
+      applyCnTransform();
+    }
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (dragNode) { dragNode.style.cursor = "grab"; dragNode = null; setTimeout(() => { window._cnWasDragged = false; }, 50); }
+    panning = false; panStart = null;
+  });
+
+  svg.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    zoomCleanNet(ev.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+}
+const _origOpenCleanNetModal2 = openCleanNetModal;
+openCleanNetModal = function(vid, selectedTerm) {
+  _origOpenCleanNetModal2(vid, selectedTerm);
+  setTimeout(bindInteractiveNetSvg, 20);
+};
+
+
+
+// ==================== 14. UX-01 TO UX-10 HELPERS ====================
+function openIntervieweeScanAtPage(iid, pageNum) {
+  openIntervieweeDrawer(iid);
+  setTimeout(() => {
+    const sw = document.getElementById("toggleScanSw");
+    if (sw) {
+      sw.checked = true;
+      const ip = I_PROFILES[iid];
+      const box = document.getElementById("ivScanBox");
+      if (ip && ip.scan && box) {
+        activeScanCtx["iv_" + iid] = { scan: ip.scan, boxId: "ivScanBox" };
+        box.style.display = "block";
+        box.innerHTML = buildScanViewerHtml(ip.scan, pageNum || ip.first_page || 1, "iv_" + iid);
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }, 60);
+}
+
+function showWordFlowVillageHits(vid, kw) {
+  const box = document.getElementById("wfHitsBox");
+  if (!box) return;
+  const vp = V_PROFILES[vid] || {};
+  const docId = vp.doc_id || vid;
+  const hits = [];
+  Object.values(I_PROFILES).filter(ip => ip.village_id === vid).forEach(ip => {
+    const st = STORIES[ip.id];
+    if (!st || !st.text) return;
+    let curPage = ip.first_page || 1;
+    st.text.split("\n").forEach(ln => {
+      const pm = ln.match(/【p\.(\d+)/);
+      if (pm) curPage = parseInt(pm[1], 10);
+      if (ln.includes(kw) && hits.length < 5) {
+        hits.push({ id: ip.id, name: ip.name, page: curPage, line: ln.trim() });
+      }
+    });
+  });
+  box.innerHTML = `
+    <div style="background:#FBF7EC;border:1px solid #DDD6C9;border-radius:8px;padding:7px 9px;max-height:175px;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <strong style="font-size:11.5px;color:#23201D;">${escHtml(vp.village_name_zh || vid)} ·「${escHtml(kw)}」原文片段</strong>
+        <button class="note-op-btn" onclick="openVillageDrawer('${vid}')">開啟村落卡 →</button>
+      </div>
+      ${hits.length ? hits.map(h => `
+        <div style="background:#fff;border:1px solid #E7E2D8;border-radius:5px;padding:5px 7px;margin-bottom:4px;font-size:11px;line-height:1.45;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <span><strong>${escHtml(h.name)}</strong> (${escHtml(docId)} p.${String(h.page).padStart(2,"0")})</span>
+            <span>
+              <button class="note-op-btn" style="color:#8C3B2B;font-weight:700;" onclick="openIntervieweeDrawer('${escHtml(h.id)}')">原文</button> ·
+              <button class="note-op-btn" style="color:#1F5F5B;font-weight:700;" onclick="openIntervieweeScanAtPage('${escHtml(h.id)}', ${h.page})">掃描 p.${h.page}</button>
+            </span>
+          </div>
+          <div>${escHtml(h.line.slice(0, 88))}${h.line.length > 88 ? "…" : ""}</div>
+        </div>
+      `).join("") : `<div style="font-size:11px;color:#57534e;">未檢索到精確片段。</div>`}
+    </div>
+  `;
+}
+
+function toggleMobileSidebar(force) {
+  const sb = document.querySelector(".sidebar");
+  const btn = document.getElementById("mobileSidebarBtn");
+  if (!sb) return;
+  const open = typeof force === "boolean" ? force : !sb.classList.contains("mobile-open");
+  sb.classList.toggle("mobile-open", open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+  if (typeof map !== "undefined" && map) setTimeout(() => map.invalidateSize(), 260);
+}
+
+function clearSidebarSearch() {
+  const inp = document.getElementById("sbSearch");
+  inp.value = "";
+  document.getElementById("sbSearchClear").classList.remove("show");
+  renderSidebar();
+  updateStatusAndLegend();
+  inp.focus();
+}
+
+function toggleLegendCollapse(btn) {
+  const c = document.getElementById("legendContent");
+  const arr = document.getElementById("legendArrow");
+  const hide = c.style.display !== "none";
+  c.style.display = hide ? "none" : "block";
+  arr.textContent = hide ? "▸" : "▾";
+  btn.setAttribute("aria-expanded", String(!hide));
+}
+
+function updateStatusAndLegend() {
+  const bar = document.getElementById("activeStatusBar");
+  const dyn = document.getElementById("legendDynamic");
+  const q = (document.getElementById("sbSearch").value || "").trim();
+  const clearBtn = document.getElementById("sbSearchClear");
+  if (clearBtn) clearBtn.classList.toggle("show", q.length > 0);
+
+  if (migActive) {
+    const vSel = document.getElementById("migVillageSel");
+    const vTxt = vSel ? vSel.options[vSel.selectedIndex].textContent : "全部七村";
+    bar.innerHTML = `<span>✈️ 遷居弧線：${escHtml(vTxt)}</span><button onclick="toggleMigration(false)">關閉圖層</button>`;
+    bar.classList.add("show");
+    dyn.innerHTML = `
+      <div class="legend-sub">
+        <div style="font-weight:700;margin-bottom:3px;">遷居流動弧線</div>
+        <div class="legend-row"><span class="sym-line" style="background:#7c3aed;"></span> 外家／原籍／嫁入</div>
+        <div class="legend-row"><span class="sym-line" style="background:#2563eb;"></span> 現居／搬遷去向</div>
+        <div class="legend-row"><span class="sym-line" style="background:#ea580c;"></span> 工作／就學／生計</div>
+        <div class="legend-row"><span class="sym-line" style="border-top:2px dashed #5C564F;background:transparent;height:0;"></span> 模糊地名（已確認）</div>
+      </div>`;
+  } else if (wfActive) {
+    bar.innerHTML = `<span>🌊 詞語流動圖：「${escHtml(wfKeyword)}」</span><button onclick="toggleWordFlow(false)">關閉圖層</button>`;
+    bar.classList.add("show");
+    dyn.innerHTML = `
+      <div class="legend-sub">
+        <div style="font-weight:700;margin-bottom:3px;">詞語流動圖（文本共現）</div>
+        <div class="legend-row"><span class="sym-circle" style="background:#8C3B2B;opacity:0.45;"></span> 光暈大小＝該村出現次數</div>
+        <div class="legend-row"><span class="sym-line" style="background:#8C3B2B;"></span> 弧線粗細＝跨村文本共現強度</div>
+      </div>`;
+  } else if (q) {
+    bar.innerHTML = `<span>🔍 左側搜尋中：「${escHtml(q)}」</span><button onclick="clearSidebarSearch()">清除</button>`;
+    bar.classList.add("show");
+    dyn.innerHTML = "";
+  } else {
+    bar.classList.remove("show");
+    dyn.innerHTML = "";
+  }
+}
+
+// Wrap toggleMigration, toggleWordFlow, renderWordFlowLayer, toggleCalibration to sync status/legend/banner
+const _origToggleMigration = toggleMigration;
+toggleMigration = function(force) { _origToggleMigration(force); updateStatusAndLegend(); };
+const _origRenderMigrationFlows = renderMigrationFlows;
+renderMigrationFlows = function() { _origRenderMigrationFlows(); updateStatusAndLegend(); };
+const _origToggleWordFlow = toggleWordFlow;
+toggleWordFlow = function(force) { _origToggleWordFlow(force); updateStatusAndLegend(); };
+const _origRenderWordFlowLayer = renderWordFlowLayer;
+renderWordFlowLayer = function() { _origRenderWordFlowLayer(); updateStatusAndLegend(); };
+const _origToggleCalibration = toggleCalibration;
+toggleCalibration = function() {
+  _origToggleCalibration();
+  const cb = document.getElementById("calibBanner");
+  if (cb) cb.classList.toggle("show", calibrationMode);
+};
+const _origFocusVillage = focusVillage;
+focusVillage = function(vid) { _origFocusVillage(vid); toggleMobileSidebar(false); };
+const _origFocusLandmark = focusLandmark;
+focusLandmark = function(lid) { _origFocusLandmark(lid); toggleMobileSidebar(false); };
+
+// debounced above with renderSidebar
+
+// UX-05: 1982 HD orthophoto load status feedback
+hist1982Layer.on("load", () => {
+  const el = document.getElementById("histLoadState");
+  if (el) el.textContent = "（已載入）";
+});
+hist1982Layer.on("error", () => {
+  const el = document.getElementById("histLoadState");
+  if (el) { el.textContent = "（載入失敗）"; el.style.color = "#B42318"; }
+});
+
+// UX-02 & UX-07: Global Escape key handler
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const rm = document.getElementById("researchMenu");
+  if (rm && rm.style.display === "block") { toggleResearchMenu(null, false); return; }
+  const openModalEl = document.querySelector(".modal-bg.open");
+  if (openModalEl) { closeModal(openModalEl.id); return; }
+  if (addMode) { toggleAddBox(false); return; }
+  if (migActive) { toggleMigration(false); return; }
+  if (wfActive) { toggleWordFlow(false); return; }
+  if (document.getElementById("drawerPanel").classList.contains("open")) { closeDrawer(); }
+});
+
+// UX-08: Concise 3-step Welcome Guide in right drawer on first visit
+function openWelcomeGuide() {
+  openDrawer();
+  document.getElementById("drCrumb").innerHTML = `<span>使用指南</span>`;
+  document.getElementById("drTitle").textContent = "歡迎使用 1992 東涌七村互動地圖";
+  document.getElementById("drSub").textContent = "ANTH3323 數碼人文 · 7 條村落 · 43 位受訪者 · 原始手稿對照";
+  document.getElementById("drBody").innerHTML = `
+    <div class="dr-intro" style="margin-bottom:12px;">
+      本互動地圖整合 1992 年中大人類學系東涌七村田野筆記、1982 年高清透明航拍與文字探勘結果，每項資料皆可回溯至原文與掃描件。
+    </div>
+    <div class="dr-section">
+      <div class="dr-sec-title"><span>三步快速開始</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12.8px;line-height:1.6;">
+        <div class="iv-item" role="button" tabindex="0" onclick="focusVillage('SLP')">
+          <div class="iv-avatar" style="background:#8C3B2B;">1</div>
+          <div class="iv-info"><div class="iv-name">點擊紅色村落圓點或左側清單</div><div class="iv-meta">開啟村落資料卡、受訪者完整訪談與原始掃描頁</div></div>
+        </div>
+        <div class="iv-item" role="button" tabindex="0" onclick="toggleMigration(true)">
+          <div class="iv-avatar" style="background:#1F5F5B;">2</div>
+          <div class="iv-info"><div class="iv-name">探索人物關係、遷居弧線與詞語流動</div><div class="iv-meta">透過頂部工具列切換空間流動與 Voyant / VOSviewer</div></div>
+        </div>
+        <div class="iv-item" role="button" tabindex="0" onclick="closeDrawer()">
+          <div class="iv-avatar" style="background:#9A6318;">3</div>
+          <div class="iv-info"><div class="iv-name">即時記錄研究跟進筆記</div><div class="iv-meta">各村與受訪者資料卡底部皆可新增編輯並匯出 JSON</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="dr-btn primary" style="width:100%;" onclick="closeDrawer()">開始探索地圖</button>
+  `;
+}
+try {
+  if (!sessionStorage.getItem("tc1992_guide_seen")) {
+    sessionStorage.setItem("tc1992_guide_seen", "1");
+    openWelcomeGuide();
+  }
+} catch (e) {}
+
+
+
+// Voyant iframe 7s fallback if third-party server is slow or blocked
+const _origOpenCleanNetModal3 = openCleanNetModal;
+openCleanNetModal = function(vid, selectedTerm) {
+  _origOpenCleanNetModal3(vid, selectedTerm);
+  if (activeCnTab === "voyant") {
+    setTimeout(() => {
+      const msg = document.getElementById("voyLoadMsg");
+      if (msg && msg.style.display !== "none") {
+        const u = VOYANT_URLS[activeCleanNetVid] || "";
+        msg.innerHTML = `Voyant 外部伺服器回應較慢或受瀏覽器跨站設定限制。${u ? `<a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer" style="color:#8C3B2B;font-weight:700;text-decoration:underline;margin-left:6px;">點此於新分頁直接開啟 Voyant Tools ↗</a>` : ""}`;
+      }
+    }, 7000);
+  }
+};
+
+</script>
+</body>
+</html>

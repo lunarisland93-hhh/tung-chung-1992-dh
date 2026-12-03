@@ -1,0 +1,525 @@
+[
+  {
+    "village_id": "SLP",
+    "village_name_zh": "上嶺皮",
+    "village_name_en": "Sheung Ling Pei",
+    "doc_ids": "T03D02",
+    "page_range": "p.01-p.29",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.278469,
+      "lon": 113.938206
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "何; 李; 鄭; 曾; 羅; 戴",
+    "interviewees": [
+      {
+        "interviewee_id": "SLP_I01",
+        "name_or_code": "何金娣",
+        "age_or_generation": "60歲",
+        "page_range": "p.02"
+      },
+      {
+        "interviewee_id": "SLP_I02",
+        "name_or_code": "李先生（福記號老闆）",
+        "age_or_generation": "60多歲",
+        "page_range": "p.02-p.03"
+      },
+      {
+        "interviewee_id": "SLP_I03",
+        "name_or_code": "鄺太",
+        "age_or_generation": "37歲",
+        "page_range": "p.04"
+      },
+      {
+        "interviewee_id": "SLP_I04",
+        "name_or_code": "李老太（本姓鄭）",
+        "age_or_generation": "84歲",
+        "page_range": "p.06-p.14"
+      },
+      {
+        "interviewee_id": "SLP_I05",
+        "name_or_code": "何福林（何伯）",
+        "age_or_generation": "64歲",
+        "page_range": "p.15-p.18"
+      },
+      {
+        "interviewee_id": "SLP_I06",
+        "name_or_code": "受訪者 A（上嶺皮未具名男村民）",
+        "age_or_generation": "unknown",
+        "page_range": "p.19-p.22"
+      },
+      {
+        "interviewee_id": "SLP_I07",
+        "name_or_code": "鄭滿洪",
+        "age_or_generation": "61歲",
+        "page_range": "p.23-p.29"
+      }
+    ],
+    "themes": [
+      "農業與生計",
+      "宗教與儀式",
+      "地方記憶",
+      "宗族與親屬",
+      "節慶與社群活動",
+      "原居民與身分",
+      "居住與房屋"
+    ],
+    "quotes": [
+      "SLP_Q01",
+      "SLP_Q04",
+      "SLP_Q10"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=SLP)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=SLP)",
+    "network_findings": "13_vosviewer_networks_v3/SLP_vosviewer_network.json (45 items, 165 links, 6 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=f173d7d244545daf47cff7d4600df6b4",
+    "vosviewer_url": "13_vosviewer_networks_v3/SLP_vosviewer_network.json",
+    "data_completeness": "high",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "HLP",
+    "village_name_zh": "下嶺皮",
+    "village_name_en": "Ha Ling Pei",
+    "doc_ids": "T03D03",
+    "page_range": "p.02-p.19",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.277431,
+      "lon": 113.935679
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "孔; 楊; 黃; 鍾; 朱; 羅",
+    "interviewees": [
+      {
+        "interviewee_id": "HLP_I01",
+        "name_or_code": "孔吉祥",
+        "age_or_generation": "85歲",
+        "page_range": "p.02-p.04"
+      },
+      {
+        "interviewee_id": "HLP_I02",
+        "name_or_code": "楊先生",
+        "age_or_generation": "40多歲",
+        "page_range": "p.05-p.07"
+      },
+      {
+        "interviewee_id": "HLP_I03",
+        "name_or_code": "孔伯",
+        "age_or_generation": "81歲",
+        "page_range": "p.08-p.09"
+      },
+      {
+        "interviewee_id": "HLP_I04",
+        "name_or_code": "馮嬌",
+        "age_or_generation": "75歲",
+        "page_range": "p.10-p.12"
+      },
+      {
+        "interviewee_id": "HLP_I05",
+        "name_or_code": "鍾老太（本姓羅）",
+        "age_or_generation": "70歲",
+        "page_range": "p.13-p.14"
+      },
+      {
+        "interviewee_id": "HLP_I06",
+        "name_or_code": "張美拉",
+        "age_or_generation": "75歲",
+        "page_range": "p.15-p.17"
+      },
+      {
+        "interviewee_id": "HLP_I07",
+        "name_or_code": "孔太",
+        "age_or_generation": "61歲",
+        "page_range": "p.18-p.19"
+      }
+    ],
+    "themes": [
+      "海員與外出工作",
+      "土地、賠償與發展",
+      "宗族與親屬",
+      "宗教與儀式",
+      "遷徙與離村",
+      "居住與房屋"
+    ],
+    "quotes": [
+      "HLP_Q13",
+      "HLP_Q16",
+      "HLP_Q19"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=HLP)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=HLP)",
+    "network_findings": "13_vosviewer_networks_v3/HLP_vosviewer_network.json (45 items, 156 links, 6 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=d3a514bd3ce2d61993bc05d14da33330",
+    "vosviewer_url": "13_vosviewer_networks_v3/HLP_vosviewer_network.json",
+    "data_completeness": "high",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "HKW",
+    "village_name_zh": "黃家圍",
+    "village_name_en": "Wong Ka Wai",
+    "doc_ids": "T03D04",
+    "page_range": "p.01-p.25",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.276856,
+      "lon": 113.934692
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "黃",
+    "interviewees": [
+      {
+        "interviewee_id": "HKW_I01",
+        "name_or_code": "黃家圍老婦（K1）",
+        "age_or_generation": "70餘歲",
+        "page_range": "p.03"
+      },
+      {
+        "interviewee_id": "HKW_I02",
+        "name_or_code": "黃太（李氏）",
+        "age_or_generation": "unknown",
+        "page_range": "p.04"
+      },
+      {
+        "interviewee_id": "HKW_I03",
+        "name_or_code": "黃偉民",
+        "age_or_generation": "24歲",
+        "page_range": "p.05-p.06"
+      },
+      {
+        "interviewee_id": "HKW_I04",
+        "name_or_code": "黃先生（72歲）及黃太（63歲）",
+        "age_or_generation": "72歲; 63歲",
+        "page_range": "p.07-p.10"
+      },
+      {
+        "interviewee_id": "HKW_I05",
+        "name_or_code": "黃先生（K4）之兒子",
+        "age_or_generation": "約30–40歲",
+        "page_range": "p.11"
+      },
+      {
+        "interviewee_id": "HKW_I06",
+        "name_or_code": "黃樹榕",
+        "age_or_generation": "76歲",
+        "page_range": "p.13-p.16"
+      },
+      {
+        "interviewee_id": "HKW_I07",
+        "name_or_code": "黃樹榕（K7）之兒子",
+        "age_or_generation": "unknown",
+        "page_range": "p.17"
+      },
+      {
+        "interviewee_id": "HKW_I08",
+        "name_or_code": "黃結林",
+        "age_or_generation": "66歲",
+        "page_range": "p.18-p.23"
+      },
+      {
+        "interviewee_id": "HKW_I09",
+        "name_or_code": "黃結林細女",
+        "age_or_generation": "20多歲",
+        "page_range": "p.24"
+      },
+      {
+        "interviewee_id": "HKW_I10",
+        "name_or_code": "侯王廟旁黃先生",
+        "age_or_generation": "unknown",
+        "page_range": "p.25"
+      }
+    ],
+    "themes": [
+      "農業與生計",
+      "公共設施與村務",
+      "宗族與親屬",
+      "遷徙與離村",
+      "宗教與儀式",
+      "土地、賠償與發展"
+    ],
+    "quotes": [
+      "HKW_Q23",
+      "HKW_Q29",
+      "MAP_029"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=HKW)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=HKW)",
+    "network_findings": "13_vosviewer_networks_v3/HKW_vosviewer_network.json (45 items, 173 links, 4 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=603b7d29d37fad33e6ddd72a9a5e2df4",
+    "vosviewer_url": "13_vosviewer_networks_v3/HKW_vosviewer_network.json",
+    "data_completeness": "high",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "SHLP",
+    "village_name_zh": "石榴埔",
+    "village_name_en": "Shek Lau Po",
+    "doc_ids": "T03D06",
+    "page_range": "p.02-p.10",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.272874,
+      "lon": 113.930926
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "羅; 曾; 文; 余",
+    "interviewees": [
+      {
+        "interviewee_id": "SHLP_I01",
+        "name_or_code": "羅際群",
+        "age_or_generation": "70餘歲",
+        "page_range": "p.02"
+      },
+      {
+        "interviewee_id": "SHLP_I02",
+        "name_or_code": "羅張氏（石榴埔3號婆婆）",
+        "age_or_generation": "65歲",
+        "page_range": "p.03-p.04"
+      },
+      {
+        "interviewee_id": "SHLP_I04",
+        "name_or_code": "李婆婆（羅門李氏，6號）",
+        "age_or_generation": "70多歲",
+        "page_range": "p.05"
+      },
+      {
+        "interviewee_id": "SHLP_I05",
+        "name_or_code": "羅錦輝（原名羅金帶）",
+        "age_or_generation": "unknown",
+        "page_range": "p.06"
+      },
+      {
+        "interviewee_id": "SHLP_I06",
+        "name_or_code": "羅錦輝之母親",
+        "age_or_generation": "67歲",
+        "page_range": "p.07"
+      },
+      {
+        "interviewee_id": "SHLP_I07",
+        "name_or_code": "余錦輝",
+        "age_or_generation": "67歲",
+        "page_range": "p.08"
+      },
+      {
+        "interviewee_id": "SHLP_I08",
+        "name_or_code": "郭婆婆",
+        "age_or_generation": "80多歲",
+        "page_range": "p.09"
+      },
+      {
+        "interviewee_id": "SHLP_I09",
+        "name_or_code": "李婆婆（明記士多住客）",
+        "age_or_generation": "unknown",
+        "page_range": "p.10"
+      }
+    ],
+    "themes": [
+      "居住與房屋",
+      "宗族與親屬",
+      "宗教與儀式",
+      "海員與外出工作",
+      "農業與生計",
+      "地方記憶"
+    ],
+    "quotes": [
+      "SHLP_Q32",
+      "SHLP_Q35",
+      "SHLP_Q39"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=SHLP)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=SHLP)",
+    "network_findings": "13_vosviewer_networks_v3/SHLP_vosviewer_network.json (35 items, 78 links, 6 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=cbfcf81281dce11060d88dfb498119c8",
+    "vosviewer_url": "13_vosviewer_networks_v3/SHLP_vosviewer_network.json",
+    "data_completeness": "medium",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "MJC",
+    "village_name_zh": "莫家村",
+    "village_name_en": "Mok Ka",
+    "doc_ids": "T03D08",
+    "page_range": "p.01-p.22",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.270591,
+      "lon": 113.928625
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "莫",
+    "interviewees": [
+      {
+        "interviewee_id": "MJC_I01",
+        "name_or_code": "莫樹玲",
+        "age_or_generation": "65歲",
+        "page_range": "p.02-p.09; p.11-p.16"
+      },
+      {
+        "interviewee_id": "MJC_I02",
+        "name_or_code": "莫羅玉妹（莫太）",
+        "age_or_generation": "60歲",
+        "page_range": "p.07-p.09; p.14-p.16"
+      },
+      {
+        "interviewee_id": "MJC_I03",
+        "name_or_code": "莫樹玲二女婿",
+        "age_or_generation": "unknown",
+        "page_range": "p.16"
+      },
+      {
+        "interviewee_id": "MJC_I04",
+        "name_or_code": "吳嬸",
+        "age_or_generation": "unknown",
+        "page_range": "p.19"
+      },
+      {
+        "interviewee_id": "MJC_I05",
+        "name_or_code": "郭婆婆",
+        "age_or_generation": "unknown",
+        "page_range": "p.20"
+      },
+      {
+        "interviewee_id": "MJC_I06",
+        "name_or_code": "黃火蘭",
+        "age_or_generation": "75歲",
+        "page_range": "p.22"
+      }
+    ],
+    "themes": [
+      "原居民與身分",
+      "宗族與親屬",
+      "宗教與儀式",
+      "土地、賠償與發展",
+      "農業與生計",
+      "地方記憶"
+    ],
+    "quotes": [
+      "MJC_Q42",
+      "MJC_Q45",
+      "MJC_Q50"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=MJC)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=MJC)",
+    "network_findings": "13_vosviewer_networks_v3/MJC_vosviewer_network.json (45 items, 218 links, 2 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=db35f7096d69db43163a094f314d78ee",
+    "vosviewer_url": "13_vosviewer_networks_v3/MJC_vosviewer_network.json",
+    "data_completeness": "high",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "SMJ",
+    "village_name_zh": "石門甲",
+    "village_name_en": "Shek Mun Kap",
+    "doc_ids": "T03D09",
+    "page_range": "p.01-p.05",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.268528,
+      "lon": 113.932195
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "羅; 莊",
+    "interviewees": [
+      {
+        "interviewee_id": "SMJ_I01",
+        "name_or_code": "羅伯",
+        "age_or_generation": "80多歲",
+        "page_range": "p.02-p.03"
+      },
+      {
+        "interviewee_id": "SMJ_I02",
+        "name_or_code": "莊朱才",
+        "age_or_generation": "72歲",
+        "page_range": "p.04"
+      },
+      {
+        "interviewee_id": "SMJ_I03",
+        "name_or_code": "莊世雄（莊村長次子）",
+        "age_or_generation": "18歲",
+        "page_range": "p.04-p.05"
+      }
+    ],
+    "themes": [
+      "海員與外出工作",
+      "地方記憶",
+      "公共設施與村務",
+      "宗教與儀式",
+      "遷徙與離村"
+    ],
+    "quotes": [
+      "SMJ_Q51",
+      "SMJ_Q57",
+      "SMJ_Q60"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=SMJ)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=SMJ)",
+    "network_findings": "13_vosviewer_networks_v3/SMJ_vosviewer_network.json (25 items, 43 links, 9 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=bb08e00427c6418d358a5deeb5f4c8fb",
+    "vosviewer_url": "13_vosviewer_networks_v3/SMJ_vosviewer_network.json",
+    "data_completeness": "medium",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  },
+  {
+    "village_id": "LJT",
+    "village_name_zh": "龍井頭",
+    "village_name_en": "Lung Tseng Tau",
+    "doc_ids": "T03D10",
+    "page_range": "p.01-p.08",
+    "location_status": "mapped_human_verified_wgs84",
+    "coordinates_wgs84": {
+      "lat": 22.276027,
+      "lon": 113.934156
+    },
+    "coordinate_source": "Google Earth + street basemap calibration",
+    "main_surnames": "陳; 孔",
+    "interviewees": [
+      {
+        "interviewee_id": "LJT_I01",
+        "name_or_code": "陳伯",
+        "age_or_generation": "80歲",
+        "page_range": "p.03"
+      },
+      {
+        "interviewee_id": "LJT_I02",
+        "name_or_code": "陳老太（不肯說自己名字）",
+        "age_or_generation": "80歲",
+        "page_range": "p.05-p.08"
+      }
+    ],
+    "themes": [
+      "居住與房屋",
+      "宗族與親屬",
+      "宗教與儀式",
+      "土地、賠償與發展",
+      "農業與生計"
+    ],
+    "quotes": [
+      "LJT_Q63",
+      "LJT_Q67",
+      "LJT_Q70"
+    ],
+    "top_terms": "07_voyant_structured/top_terms.csv (village_id=LJT)",
+    "collocates": "07_voyant_structured/collocates.csv (village_id=LJT)",
+    "network_findings": "13_vosviewer_networks_v3/LJT_vosviewer_network.json (35 items, 65 links, 5 clusters)",
+    "voyant_url": "https://voyant-tools.org/?corpus=4b0088ba5e405a9d37d67d8a7507a8d0",
+    "vosviewer_url": "13_vosviewer_networks_v3/LJT_vosviewer_network.json",
+    "data_completeness": "medium",
+    "limitations": [
+      "共現與詞頻不得直接推論為因果、社會關係或地理距離。"
+    ]
+  }
+]

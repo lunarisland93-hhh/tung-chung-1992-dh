@@ -1,0 +1,568 @@
+{
+  "type": "FeatureCollection",
+  "name": "tung_chung_landmarks_verified",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "status": "finalized_24_verified_landmarks",
+    "rule": "只有 verification_status = human_verified 的地標與村民住宅才可成為可定位 Point Feature；目前收錄 11 處功能地標與 13 處村民住宅（上嶺皮、莫家村、石榴埔）。"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_HWT",
+        "name_zh": "侯王廟",
+        "name_en": "Hau Wong Temple",
+        "category": "宗教與儀式場所",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.280264, 113.931289",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.931289,
+          22.280264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_TVO",
+        "name_zh": "三村聯合公所",
+        "name_en": "Three Villages Joint Office",
+        "category": "公共設施與村務",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.277324, 113.934838",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.934838,
+          22.277324
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_SMKO",
+        "name_zh": "石門甲村公所",
+        "name_en": "Shek Mun Kap Village Office",
+        "category": "公共設施與村務",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.269169, 113.931267",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.931267,
+          22.269169
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_YTT",
+        "name_zh": "玄壇古廟",
+        "name_en": "Yuen Tan Ancient Temple",
+        "category": "宗教與儀式場所",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.269797, 113.931747",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.931747,
+          22.269797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_LHM",
+        "name_zh": "羅漢寺",
+        "name_en": "Lo Hon Monastery",
+        "category": "宗教與儀式場所",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.266500, 113.929387",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.929387,
+          22.2665
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_TSL",
+        "name_zh": "東昇樓",
+        "name_en": "Tung Sing Building / Restaurant",
+        "category": "商號與社區地標",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.284140, 113.935753",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.935753,
+          22.28414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_MKS",
+        "name_zh": "明記士多",
+        "name_en": "Ming Kee Store",
+        "category": "商號與社區地標",
+        "interviewee_ids": [
+          "SHLP_I09"
+        ],
+        "relationship_note": "石榴埔 p.10 受訪者李婆婆（丈夫姓羅，祖屋在石榴埔，每朝回村餵雞）現居於此；研究者備註（Luna）：與 p.05 石榴埔 6 號獨居李婆婆可能非同一人。",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.284177, 113.935607",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.935607,
+          22.284177
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_ST",
+        "name_zh": "䃟頭",
+        "name_en": "San Tau",
+        "category": "周邊聚落與地景",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.287922, 113.921464",
+        "location_certainty": "approximate",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.921464,
+          22.287922
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_TCF",
+        "name_zh": "東涌炮台",
+        "name_en": "Tung Chung Fort",
+        "category": "歷史古蹟與地景",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.277804, 113.936157",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936157,
+          22.277804
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_KYT",
+        "name_zh": "群英堂",
+        "name_en": "Kwan Ying Tong (Sheung Ling Pei Hall)",
+        "category": "公共設施與村務",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.278226, 113.936736",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936736,
+          22.278226
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "LM_MYST",
+        "name_zh": "莫裕生堂",
+        "name_en": "Mok Yu Sang Tong (Ancestral Hall)",
+        "category": "宗教與儀式場所",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270782, 113.929116",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.929116,
+          22.270782
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_CMH",
+        "name_zh": "鄭滿洪家",
+        "name_en": "Cheng Mun Hung Residence",
+        "category": "村民住宅",
+        "village_id": "SLP",
+        "interviewee_ids": [
+          "SLP_I07"
+        ],
+        "relationship_note": "鄭滿洪（61歲，1968年起任上嶺皮村長，居於群英堂隔鄰）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.278253, 113.936796",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936796,
+          22.278253
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_LKH",
+        "name_zh": "李老太家",
+        "name_en": "Mrs. Lee (Lee Family) Residence",
+        "category": "村民住宅",
+        "village_id": "SLP",
+        "interviewee_ids": [
+          "SLP_I04",
+          "SLP_I02",
+          "SLP_I03"
+        ],
+        "relationship_note": "祖孫三代視角：李老太（祖母，本姓鄭，84歲）↔ 李先生（兒子，福記號老闆，60多歲）↔ 鄺太（孫女／李先生細女兒，37歲，婚後居沙田富豪花園）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.277982, 113.936637",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936637,
+          22.277982
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_HFL",
+        "name_zh": "何福林（何伯）家",
+        "name_en": "Ho Fuk Lam Residence",
+        "category": "村民住宅",
+        "village_id": "SLP",
+        "interviewee_ids": [
+          "SLP_I05"
+        ],
+        "relationship_note": "何福林（何伯，64歲，獨居於上嶺皮三層新屋；太太與三名兒子住鴨脷洲）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.278087, 113.936606",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936606,
+          22.278087
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_TAI",
+        "name_zh": "戴先生家（名字無法辨識）",
+        "name_en": "Mr. Tai Residence (Unidentified)",
+        "category": "村民住宅",
+        "village_id": "SLP",
+        "interviewee_ids": [
+          "SLP_I06"
+        ],
+        "relationship_note": "研究者推斷（Luna 備註）：T03D02 p.19（原稿「Ⅰ10②」）起出現未具名男村民（受訪者 A），因前一頁「Ⅰ10①」遺漏姓名頁碼，且上嶺皮地圖標記有「戴先生家」而逐字稿無其他戴姓受訪者，故推斷受訪者 A 很可能即為此戶戴先生；另 p.09 李老太亦證實上嶺皮雜姓含「戴」姓。",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.277935, 113.936999",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.936999,
+          22.277935
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_WS",
+        "name_zh": "吳嬸家",
+        "name_en": "Aunt Ng Residence",
+        "category": "村民住宅",
+        "village_id": "MJC",
+        "interviewee_ids": [
+          "MJC_I04"
+        ],
+        "relationship_note": "吳嬸（由塘福水口嫁入莫家村，丈夫已過身；長子居香港、次子於梅窩工作放工回村；村口有一塊自用菜地）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270695, 113.928925",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.928925,
+          22.270695
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_MSL",
+        "name_zh": "村長莫樹玲家",
+        "name_en": "Village Head Mok Shu Ling Residence (No. 32)",
+        "category": "村民住宅",
+        "village_id": "MJC",
+        "interviewee_ids": [
+          "MJC_I01",
+          "MJC_I02",
+          "MJC_I03"
+        ],
+        "relationship_note": "莫家村 32 號（兩層後排丁屋）：莫樹玲（村長，65歲，退休漁農署公務員）↔ 莫羅玉妹（妻子，60歲，由石榴埔嫁入，替鄧聰考古隊做泥工）↔ 莫樹玲二女婿（貝澳採海產、談東涌路擴闊與釣魚）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270308, 113.929030",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.92903,
+          22.270308
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_MSL_BRO",
+        "name_zh": "村長之弟家（莫家村30號）",
+        "name_en": "Village Head's Brother Residence (Mok Ka Tsuen No. 30)",
+        "category": "村民住宅",
+        "village_id": "MJC",
+        "interviewee_ids": [
+          "MJC_I05"
+        ],
+        "relationship_note": "莫家村 30 號（舊地圖標示為村長之弟家）：T03D08 p.02 莫樹玲提及「本人兩兄弟，已分家」；p.21 記「莫家村 三十號 / 15.2.92. 屋主不在家，有郭婆婆看屋」。注意：此「莫家村郭婆婆」（MJC_I05，p.20 記其丈夫已亡、無子無女）與石榴埔 8.9.10 號「石榴埔郭婆婆」（SHLP_I08，夫姓羅、育有四子）為不同人士。",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270264, 113.929309",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.929309,
+          22.270264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_HFL_MJC",
+        "name_zh": "黃火蘭家",
+        "name_en": "Wong Fo Lan Residence (No. 7)",
+        "category": "村民住宅",
+        "village_id": "MJC",
+        "interviewee_ids": [
+          "MJC_I06"
+        ],
+        "relationship_note": "莫家村 7 號：黃火蘭（75歲，子女全搬離東涌；丈夫於 1992 年 3 月初過世）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270802, 113.928917",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.928917,
+          22.270802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_MSL_ANC",
+        "name_zh": "村長祖屋",
+        "name_en": "Village Head Ancestral House",
+        "category": "村民住宅",
+        "village_id": "MJC",
+        "interviewee_ids": [],
+        "relationship_note": "T03D08 p.13 莫樹玲提及近莫裕生堂一排為祖屋或重建後之祖屋；村長本人及家人現居後排莫家村 32 號。",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.270629, 113.929277",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.929277,
+          22.270629
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_LPP",
+        "name_zh": "李婆婆／羅門李氏家（6號）",
+        "name_en": "Mrs. Lee (Lo-Lee) Residence (No. 6)",
+        "category": "村民住宅",
+        "village_id": "SHLP",
+        "interviewee_ids": [
+          "SHLP_I04"
+        ],
+        "relationship_note": "石榴埔 6 號：李婆婆（羅門李氏，70多歲，由石門甲嫁入，獨居）。研究者備註（Luna）：p.10 另有一位夫姓羅、住明記士多之李婆婆，因居住狀態不同且羅、李皆常見姓氏，暫視為不同受訪者分開標記。",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.273763, 113.930170",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.93017,
+          22.273763
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_LCS",
+        "name_zh": "羅張氏家",
+        "name_en": "Mrs. Lo-Cheung Residence (No. 3)",
+        "category": "村民住宅",
+        "village_id": "SHLP",
+        "interviewee_ids": [
+          "SHLP_I02"
+        ],
+        "relationship_note": "石榴埔 3 號：羅張氏（65歲，外家在茅坪客家人，獨居於羅豫章祠堂旁，春節後擬搬往屯門與任的士司機的兒子同住）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.273545, 113.929776",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.929776,
+          22.273545
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_LKF",
+        "name_zh": "村長羅錦輝家",
+        "name_en": "Village Head Lo Kam Fai Residence (No. 23)",
+        "category": "村民住宅",
+        "village_id": "SHLP",
+        "interviewee_ids": [
+          "SHLP_I05",
+          "SHLP_I06"
+        ],
+        "relationship_note": "石榴埔 23 號：羅錦輝（原名羅金帶，石榴埔村長兼東涌鄉事委員會總務）↔ 羅錦輝之母親（67歲，述及屋後妖精與眼疾記憶）",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.273278, 113.930851",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.930851,
+          22.273278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "RES_GPP",
+        "name_zh": "石榴埔郭婆婆家（8.9.10號）",
+        "name_en": "Shek Lau Po Mrs. Kwok Residence (No. 8, 9, 10)",
+        "category": "村民住宅",
+        "village_id": "SHLP",
+        "interviewee_ids": [
+          "SHLP_I08"
+        ],
+        "relationship_note": "石榴埔 8.9.10 號：石榴埔郭婆婆（SHLP_I08，80多歲，夫姓羅，白芒嫁入；育有四子、兩子已婚，次子之妻離開後與兩名孫女同住）。注意：與莫家村 30 號看屋之「莫家村郭婆婆」（MJC_I05，無子無女）並無關聯，為不同受訪者。",
+        "coordinate_source": "User calibrated on map",
+        "dms_raw": "22.273885, 113.930414",
+        "location_certainty": "exact",
+        "verification_status": "human_verified"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.930414,
+          22.273885
+        ]
+      }
+    }
+  ]
+}

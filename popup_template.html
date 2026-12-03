@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東涌七村互動地圖 — 村落彈窗模板（Popup Template）</title>
+  <style>
+    :root { --bg: #faf8f4; --card: #ffffff; --ink: #1f2933; --muted: #52606d; --accent: #8c3b2b; --accent-soft: #f6ebe8; --border: #e4ded5; --warn-bg: #fff6e5; --warn-ink: #8a5300; }
+    body { font-family: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 24px; line-height: 1.6; }
+    .popup-card { max-width: 520px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgba(31,41,51,0.08); overflow: hidden; }
+    .popup-header { background: #243442; color: #fff; padding: 18px 20px; }
+    .popup-header h2 { margin: 0; font-size: 1.35rem; }
+    .popup-header .en-name { font-size: 0.9rem; opacity: 0.85; margin-top: 2px; }
+    .popup-header .meta-badge { display: inline-block; margin-top: 8px; font-size: 0.78rem; background: rgba(255,255,255,0.16); padding: 3px 9px; border-radius: 999px; }
+    .unmapped-banner { background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid #f0dfb8; padding: 10px 20px; font-size: 0.86rem; font-weight: 600; }
+    .popup-body { padding: 18px 20px; }
+    .section { margin-bottom: 14px; }
+    .section-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 4px; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 500; }
+    .interviewee-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.88rem; }
+    .quote-box { border-left: 3px solid var(--accent); background: #faf7f2; padding: 8px 12px; margin-bottom: 8px; border-radius: 0 6px 6px 0; font-size: 0.88rem; }
+    .quote-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .btn { display: inline-block; text-decoration: none; font-size: 0.84rem; font-weight: 600; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); background: #fff; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .coord-footer { background: #f5f3ef; padding: 10px 20px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <article class="popup-card" data-village-id="{{village_id}}">
+    <header class="popup-header">
+      <h2>{{village_name_zh}}（{{village_id}}）</h2>
+      <div class="en-name">{{village_name_en}}</div>
+      <div class="meta-badge">文件編號：{{doc_ids}} ｜ 頁碼範圍：{{page_range}}</div>
+    </header>
+    <div class="unmapped-banner" data-show-if-unmapped="true">
+      此村尚未有已核實座標，資料仍可於檔案庫瀏覽
+    </div>
+    <div class="popup-body">
+      <div class="section">
+        <div class="section-title">受訪者列表（詞 → 村 → 受訪者 → 原文）</div>
+        <ul class="interviewee-list">
+          <li><strong>{{interviewee.name_or_code}}</strong>（{{interviewee.interviewee_id}}，{{interviewee.age_or_generation}}，{{interviewee.page_range}}）</li>
+        </ul>
+      </div>
+      <div class="section"><div class="section-title">主要姓氏</div><div>{{main_surnames}}</div></div>
+      <div class="section"><div class="section-title">宗教與儀式</div><div><strong>場所：</strong>{{religion_sites}}</div><div><strong>實踐：</strong>{{ritual_practices}}</div></div>
+      <div class="section"><div class="section-title">生計與遷徙</div><div><strong>生計：</strong>{{livelihoods}}</div><div><strong>遷徙：</strong>{{migration_patterns}}</div></div>
+      <div class="section"><div class="section-title">Top 10 關鍵詞</div><div class="chip-list"><span class="chip">{{term}} ({{raw_count}})</span></div></div>
+      <div class="section">
+        <div class="section-title">可回溯原文引文（精選 3 條）</div>
+        <div class="quote-box">「{{quote.quote_zh}}」<div class="quote-meta">來源：{{quote.quote_id}} ｜ {{quote.doc_id}} {{quote.page}}｜ 受訪者：{{quote.interviewee_id}}</div></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-action="open-transcript" data-village-id="{{village_id}}">查看原文</button>
+        <a class="btn" href="{{voyant_url}}" target="_blank" rel="noopener noreferrer">開啟 Voyant</a>
+        <a class="btn" href="{{vosviewer_url}}" target="_blank" rel="noopener noreferrer">開啟 VOSviewer</a>
+      </div>
+    </div>
+    <footer class="coord-footer">
+      <div><strong>座標來源：</strong>{{coordinate_source}} ｜ <strong>定位精度：</strong>{{location_certainty}}（{{verification_status}}）</div>
+      <div><strong>座標代表意義：</strong>{{coordinate_represents}}（嚴禁將訪談者住址或 VOSviewer 佈局座標當成地理經緯度）</div>
+    </footer>
+  </article>
+</body>
+</html>

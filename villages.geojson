@@ -1,0 +1,163 @@
+{
+  "type": "FeatureCollection",
+  "name": "tung_chung_7_villages_verified",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "status": "all_7_villages_human_verified",
+    "rule": "只有 verification_status = human_verified 的村落才可成為可定位 Point Feature；全部 7 條村已完成街道底圖人工校正。"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "SLP",
+        "village_name_zh": "上嶺皮",
+        "village_name_en": "Sheung Ling Pei",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.278469, 113.938206",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.938206,
+          22.278469
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "HLP",
+        "village_name_zh": "下嶺皮",
+        "village_name_en": "Ha Ling Pei",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.277431, 113.935679",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.935679,
+          22.277431
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "HKW",
+        "village_name_zh": "黃家圍",
+        "village_name_en": "Wong Ka Wai",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.276856, 113.934692",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.934692,
+          22.276856
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "SHLP",
+        "village_name_zh": "石榴埔",
+        "village_name_en": "Shek Lau Po",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.272874, 113.930926",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.930926,
+          22.272874
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "MJC",
+        "village_name_zh": "莫家村",
+        "village_name_en": "Mok Ka",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.270591, 113.928625",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.928625,
+          22.270591
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "SMJ",
+        "village_name_zh": "石門甲",
+        "village_name_en": "Shek Mun Kap",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.268528, 113.932195",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.932195,
+          22.268528
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "LJT",
+        "village_name_zh": "龍井頭",
+        "village_name_en": "Lung Tseng Tau",
+        "coordinate_source": "Google Earth + street basemap calibration",
+        "dms_raw": "22.276027, 113.934156",
+        "location_certainty": "village_center_verified",
+        "verification_status": "human_verified",
+        "coordinate_represents": "village_center",
+        "representative_point_type": "village_center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.934156,
+          22.276027
+        ]
+      }
+    }
+  ]
+}
